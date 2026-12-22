@@ -217,7 +217,7 @@ let battleOpts = {};
 function beginBattle(kind, foeSpec = null, opts = {}) {
   const s = game.s;
   if (s.p.sleeping) { toast('Your partner is asleep.'); return; }
-  const foe = opts.pvp ? { formId: opts.pvp.B.e.formId } : foeSpec || (kind === 'arena' ? arenaOpponent(s.arena) : wildEncounter(s));
+  const foe = opts.pvp ? { formId: opts.pvp.B.e.formId, glitch: !!opts.pvp.glitch, boss: opts.pvp.B.boss } : foeSpec || (kind === 'arena' ? arenaOpponent(s.arena) : wildEncounter(s));
   if (!foe) { toast('You have cleared every arena rank!'); return; }
   closeSheet();
   battleOpts = opts;
@@ -237,10 +237,10 @@ const hud = {
   msg(t) { const m = $('dock').querySelector('.msg'); if (m) m.textContent = t; },
   view: null,
   update() {
-    for (const side of ['e', 'p']) {
+    for (const side of B.a ? ['e', 'p', 'a'] : ['e', 'p']) {
       const f = hud.view?.[side] || B[side], h = document.querySelector('.hud.' + side); if (!h) continue;
       const st = f.status ? `<span class="st" style="background:${STATUS[f.status.id].color}">${STATUS[f.status.id].name}</span>` : '';
-      h.querySelector('.nm').innerHTML = `<b><i class="hud-el" title="${ELEMENTS[B[side].el]?.name || ''}">${elIcon(B[side].el)}</i>${esc(side === 'p' || B.pvp ? f.name : game.formName(f.formId))}${st}</b><span>${side === 'p' ? esc(game.formName(f.formId)) + ' · ' : ''}Lv ${f.level}</span>`;
+      h.querySelector('.nm').innerHTML = `<b><i class="hud-el" title="${ELEMENTS[B[side].el]?.name || ''}">${elIcon(B[side].el)}</i>${esc(side !== 'e' || B.pvp ? f.name : game.formName(f.formId))}${st}</b><span>${side === 'p' ? esc(game.formName(f.formId)) + ' · ' : ''}Lv ${f.level}</span>`;
       const hpPct = (f.hp / f.maxHp) * 100;
       h.querySelector('.hp i').style.width = hpPct + '%';
       h.querySelector('.hp i').style.background = hpPct > 50 ? 'var(--hp)' : hpPct > 20 ? 'var(--en)' : '#ff5a5a';
@@ -256,7 +256,8 @@ function buildHud() {
     <div class="hud p"><div class="nm"></div><div class="bar hp"><i></i></div>
       <div class="sub"><span class="hpn" style="font-size:10px"></span><span></span></div>
       <div class="sub"><div><div class="bar sp"><i style="background:var(--sp)"></i></div><span class="spn" style="font-size:10px;color:var(--sp)"></span></div>
-      <div><div class="bar ln"><i style="background:var(--link)"></i></div><span class="lnn" style="font-size:10px;color:var(--link)"></span></div></div></div>`);
+      <div><div class="bar ln"><i style="background:var(--link)"></i></div><span class="lnn" style="font-size:10px;color:var(--link)"></span></div></div></div>
+    ${B.a ? '<div class="hud a"><div class="nm"></div><div class="bar hp"><i></i></div><span class="hpn" style="font-size:10px;color:var(--mut)"></span></div>' : ''}`);
   hud.update();
 }
 
@@ -288,7 +289,7 @@ function battleDock(view) {
   }
   d.innerHTML = html; d.querySelector('.msg').textContent = msg;
   d.onclick = (e) => {
-    if (busy) { if (e.target.closest('[data-a=pvpquit]') && B?.pvp) { sfx.tap(); battleOpts.pvp.forfeit(); battleOpts.pvp.quit(); } return; }
+    if (busy) { if (e.target.closest('[data-a=pvpquit]') && battleOpts.pvp) { sfx.tap(); battleOpts.pvp.forfeit(); battleOpts.pvp.quit(); } return; }
     const b = e.target.closest('button'); if (!b || b.disabled) return; sfx.tap();
     if (b.dataset.m) return turn({ type: 'move', id: b.dataset.m });
     if (b.dataset.e) return turn({ type: 'evolve', to: b.dataset.e });
@@ -298,7 +299,7 @@ function battleDock(view) {
     if (a === 'back') return battleDock('main');
     if (a === 'guard') return turn({ type: 'guard' });
     if (a === 'revert') return turn({ type: 'revert' });
-    if (a === 'run') { if (B.kind === 'wild') return turn({ type: 'run' }); if (B.pvp) battleOpts.pvp.forfeit(); B.over = true; B.winner = 'e'; return endBattle(); }
+    if (a === 'run') { if (B.kind === 'wild') return turn({ type: 'run' }); if (battleOpts.pvp) battleOpts.pvp.forfeit(); B.over = true; B.winner = 'e'; return endBattle(); }
   };
 }
 
@@ -306,9 +307,9 @@ async function turn(act) {
   busy = true;
   $('dock').querySelectorAll('button').forEach((b) => (b.disabled = true));
   let ev;
-  if (B.pvp) {
-    hud.msg(`Waiting for ${battleOpts.pvp.friendName}…`);
-    $('dock').insertAdjacentHTML('beforeend', `<button class="btn alt" data-a="pvpquit">${icon('run')}<span>Forfeit</span></button>`);
+  if (battleOpts.pvp) {
+    hud.msg(B.p.hp <= 0 ? `${B.p.name} is out! Cheering on ${battleOpts.pvp.friendName}…` : `Waiting for ${battleOpts.pvp.friendName}…`);
+    $('dock').insertAdjacentHTML('beforeend', `<button class="btn alt" data-a="pvpquit">${icon('run')}<span>${B.coop ? 'Leave battle' : 'Forfeit'}</span></button>`);
     ev = await battleOpts.pvp.turn(act);
     $('dock').querySelector('[data-a=pvpquit]')?.remove();
     if (!Array.isArray(ev)) { busy = false; return finishPvp(ev.lost ? 'lost' : ev.quit ? 'quit' : 'forfeit'); }
@@ -319,16 +320,18 @@ async function turn(act) {
   busy = false;
   if (pvpPending) return finishPvp(pvpPending);
   if (B.over) return endBattle();
+  if (B.coop && B.p.hp <= 0) { battleDock('main'); return turn({ type: 'none' }); } // knocked out: the friend fights on
   battleDock('main');
 }
 
 // Friend battle ended from the other phone: they forfeited, or the connection dropped.
 let pvpPending = null;
-game.pvpInterrupt = (kind) => { if (!B?.pvp || B.ended) return; if (busy) { pvpPending = kind; return; } finishPvp(kind); };
+game.pvpInterrupt = (kind) => { if (!B || !battleOpts.pvp || B.ended) return; if (busy) { pvpPending = kind; return; } finishPvp(kind); };
 function finishPvp(kind) {
-  if (!B?.pvp || B.ended) return;
+  if (!B || !battleOpts.pvp || B.ended) return;
   pvpPending = null; B.over = true;
   if (kind === 'lost') { B.winner = 'run'; toast(`Lost the connection to ${battleOpts.pvp.friendName}. The battle was called off.`); }
+  else if (B.coop) { B.winner = 'run'; if (kind === 'forfeit') toast(`${battleOpts.pvp.friendName} left the battle.`); }
   else if (kind === 'quit') B.winner = 'e';
   else { B.winner = 'p'; toast(`${battleOpts.pvp.friendName} forfeited!`); }
   endBattle();
@@ -337,7 +340,7 @@ function finishPvp(kind) {
 async function endBattle() {
   const s = game.s, b = B;
   if (b.ended) return; b.ended = true;
-  const pv = b.pvp ? battleOpts.pvp : null;
+  const pv = battleOpts.pvp || null;
   busy = true;
   // anime-style: the partner returns to its base form after the fight
   if (b.p.formId !== b.p.baseForm && b.winner === 'p') {
@@ -346,7 +349,7 @@ async function endBattle() {
   }
   Music.stop();
   const res = pv ? pv.settle(s, b) : settleBattle(s, b);
-  if (res.win) { sfx.win(); scene.setAnim('p', 'happy'); } else if (b.winner !== 'run') { sfx.lose(); }
+  if (res.win) { sfx.win(); if (b.p.hp > 0) scene.setAnim('p', 'happy'); if (b.a?.hp > 0) scene.setAnim('a', 'happy'); } else if (b.winner !== 'run') { sfx.lose(); }
   game.companion.remember(res.win ? 'won' : 'lost', b.e.formId);
   checkAchievements(); save(s);
   busy = false;

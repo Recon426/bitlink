@@ -37,6 +37,7 @@ h2, h3, .pix { font-family: 'Pixelify Sans', 'Chakra Petch', monospace; font-wei
 .overlay { position: absolute; inset: 0; pointer-events: none; font-family: 'Pixelify Sans', monospace; color: #fff; }
 .overlay > * { pointer-events: auto; }
 .bubble { position: absolute; transform: translate(-50%, -100%); background: #fff; color: var(--ink); padding: 6px 10px; border-radius: 10px; font: 600 13px/1.25 'Chakra Petch', sans-serif; max-width: 70%; text-align: center; pointer-events: none; animation: pop .25s ease-out; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.nametag { position: absolute; transform: translate(-50%, -100%); background: rgba(10,14,24,.75); color: #ff9be0; padding: 1px 6px; border-radius: 6px; font: 700 11px/1.3 'Chakra Petch', sans-serif; white-space: nowrap; pointer-events: none; }
 .bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; border: 6px solid transparent; border-top-color: #fff; border-bottom: 0; transform: translateX(-50%); }
 .float { position: absolute; transform: translate(-50%, -50%); font: 700 16px 'Pixelify Sans', monospace; text-shadow: 0 2px 0 #000, 0 0 6px rgba(0,0,0,.6); pointer-events: none; animation: rise 1.1s ease-out forwards; white-space: nowrap; }
 @keyframes rise { from { opacity: 1; transform: translate(-50%, -30%); } to { opacity: 0; transform: translate(-50%, -190%); } }
@@ -132,6 +133,7 @@ textarea { min-height: 90px; resize: vertical; font-size: 13px; }
 .hud { position: absolute; left: 4%; right: 4%; display: flex; flex-direction: column; gap: 3px; background: rgba(10,14,24,.78); border-radius: 10px; padding: 6px 9px; font-size: 13px; pointer-events: none; }
 .hud.e { top: 4%; right: 36%; }
 .hud.p { bottom: 4%; left: 46%; right: 3%; font-size: 12px; }
+.hud.a { top: 25%; left: 3%; right: 60%; font-size: 11px; padding: 4px 7px; }
 .hud .nm { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; white-space: nowrap; }
 .hud .nm span { color: var(--mut); font-size: 11px; }
 .hud .bar { height: 6px; background: #232a3a; }

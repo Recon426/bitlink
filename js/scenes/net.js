@@ -1,7 +1,7 @@
 // The Net: side-scrolling adventure zones drawn procedurally as parallax layers.
 // Each zone has three looping 200px-wide layers (far, mid, ground) plus animated ambience.
 import { W, H, GROUND_Y, mixHex } from './world.js';
-import { drawSprite, Particles, bubble, moveBubble } from './engine.js';
+import { drawSprite, Particles, bubble, moveBubble, nameTag } from './engine.js';
 import { spriteHeight } from '../sprites/provider.js';
 import { STOPS, ROOM_W, COLS, ROWS, roomKey } from '../data/zones.js';
 import { homeForm } from '../systems/care.js';
@@ -333,6 +333,8 @@ export class AdventureScene {
     this.p = { x: 60, y: (TOP + BOT) / 2 + 4, dir: 1 };
     this.cam = 0; this.keys = {}; this.target = null; this.fade = 0; this.bigMap = false;
     this.anim = 'idle'; this.t0 = 0; this.near = null;
+    // adventure together: friend = where my friend's partner is; remote = enemies are moved by the host's game
+    this.friend = null; this.remote = !!hooks.remote;
     this.enterRoom(layout.start, null);
   }
   get formId() { return homeForm(this.g.s); }
@@ -349,8 +351,59 @@ export class AdventureScene {
     else if (from === 'n') { p.x = this.portalX(this.room, 1); p.y = BOT - 8; } // went up: arrive at this room's front portal
     else if (from === 's') { p.x = this.portalX(this.room, -1); p.y = TOP + 6; } // went down: arrive at its back portal
     this.target = null; this.fade = 1; this.near = null;
-    for (const f of this.room.foes) { f.y = typeof f.y === 'number' && f.y <= 1 ? this.stopY(f) : f.y; f.tx = f.x; f.ty = f.y; f.wait = 1 + Math.random() * 2; f.cool = Math.max(f.cool || 0, 1.2); f.t0 ||= performance.now() - Math.random() * 1000; }
+    for (const f of this.room.foes) { this.initFoe(f); f.tx = f.x; f.ty = f.y; f.wait = 1 + Math.random() * 2; f.cool = Math.max(f.cool || 0, 1.2); if (this.remote) f.jump = true; }
     this.hooks.onRoom?.(this.room, key === this.L.boss);
+  }
+  initFoe(f) {
+    if (f.init) return; f.init = true;
+    f.y = typeof f.y === 'number' && f.y <= 1 ? this.stopY(f) : f.y; f.tx = f.x; f.ty = f.y; f.wait = 1 + Math.random() * 2;
+    f.t0 ||= performance.now() - Math.random() * 1000;
+  }
+  // my friend's partner, as their game reports it
+  setFriend(d) {
+    const f = this.friend;
+    if (!f || f.k !== d.k) this.friend = { ...d, tx: d.x, ty: d.y, t0: performance.now() };
+    else { if (d.anim !== f.anim) f.t0 = performance.now(); Object.assign(f, d, { x: f.x, y: f.y, tx: d.x, ty: d.y }); }
+  }
+  // the host's game reports where the enemies in my room are
+  setFoes(k, list) {
+    const room = this.L.rooms.get(k); if (!room) return;
+    for (const [id, x, y, dir, cool] of list) {
+      const f = room.foes.find((o) => o.id === id); if (!f) continue;
+      this.initFoe(f);
+      if (f.jump || k !== this.key) { f.x = x; f.y = y; f.jump = false; }
+      f.nx = x; f.ny = y; f.dir = dir; f.cool = cool;
+    }
+  }
+  findFoe(id) { for (const r of this.L.rooms.values()) { const f = r.foes.find((o) => o.id === id); if (f) return { f, room: r }; } return null; }
+  dropFoe(id) { const hit = this.findFoe(id); if (!hit) return; hit.room.foes = hit.room.foes.filter((o) => o !== hit.f); for (const o of hit.room.foes) o.cool = Math.max(o.cool || 0, 2); if (hit.room === this.room) this.parts.burst('spark', hit.f.x - this.cam, hit.f.y - 10, 18, { col: '#00f0ff', speed: 45, size: 2 }); }
+  // move the enemies (solo, or on the host's game for both players); true if one caught someone
+  simFoes(dt, meActive) {
+    const fr = this.friend && !this.friend.busy && this.L.rooms.has(this.friend.k) ? this.friend : null;
+    const keys = fr && fr.k !== this.key ? [this.key, fr.k] : [this.key];
+    for (const k of keys) {
+      const room = this.L.rooms.get(k), targets = [];
+      if (k === this.key && meActive) targets.push({ who: 'me', x: this.p.x, y: this.p.y });
+      if (fr && fr.k === k) targets.push({ who: 'friend', x: fr.x, y: fr.y });
+      for (const f of room.foes) {
+        this.initFoe(f);
+        f.cool = Math.max(0, (f.cool || 0) - dt);
+        let t = null, d = Infinity;
+        for (const c of targets) { const cd = Math.hypot(c.x - f.x, c.y - f.y); if (cd < d) { d = cd; t = c; } }
+        let tx = f.tx, ty = f.ty, sp = 12;
+        if (t && d < 56 && f.cool <= 0) { tx = t.x; ty = t.y; sp = 19; f.wait = 0; }
+        else if (f.wait > 0) { f.wait -= dt; tx = f.x; ty = f.y; }
+        const ex = tx - f.x, ey = ty - f.y, ed = Math.hypot(ex, ey);
+        if (ed > 1) { f.x += (ex / ed) * sp * dt; f.y += (ey / ed) * sp * dt * 0.75; if (Math.abs(ex) > 1) f.dir = Math.sign(ex); }
+        else if (f.wait <= 0) { f.tx = Math.max(30, Math.min(ROOM_W - 30, f.x + (Math.random() - 0.5) * 140)); f.ty = TOP + 4 + Math.random() * (BOT - TOP - 8); f.wait = 0.8 + Math.random() * 2.2; }
+        f.y = Math.max(TOP, Math.min(BOT, f.y));
+        if (t && Math.abs(t.x - f.x) < 13 && Math.abs(t.y - f.y) < 8 && f.cool <= 0) {
+          if (t.who === 'me') { this.paused = true; this.keys = {}; this.target = null; this.drag = false; }
+          this.hooks.onEncounter?.(f, t.who, room); return true;
+        }
+      }
+    }
+    return false;
   }
   headY() { return this.p.y - spriteHeight(this.formId) - 8; }
   say(t, ms) { bubble(t, this.p.x - this.cam, this.headY(), ms); }
@@ -377,7 +430,10 @@ export class AdventureScene {
   update(dt) {
     this.parts.update(dt);
     this.fade = Math.max(0, this.fade - dt * 3);
-    if (this.paused) { this.setAnim('idle'); return; }
+    const fr = this.friend;
+    if (fr) { const k = Math.min(1, dt * 10); fr.x += (fr.tx - fr.x) * k; fr.y += (fr.ty - fr.y) * k; }
+    if (this.remote) for (const f of this.room.foes) if (f.nx != null) { const k = Math.min(1, dt * 10); f.x += (f.nx - f.x) * k; f.y += (f.ny - f.y) * k; }
+    if (this.paused) { this.setAnim('idle'); if (!this.remote && fr) this.simFoes(dt, false); return; }
     const p = this.p, k = this.keys;
     let vx = (k.r ? 1 : 0) - (k.l ? 1 : 0), vy = (k.d ? 1 : 0) - (k.u ? 1 : 0);
     if (vx || vy) this.target = null;
@@ -401,18 +457,7 @@ export class AdventureScene {
     if (dn && p.y >= BOT - 1 && Math.abs(p.x - this.portalX(this.room, 1)) < 9 && vy > 0) return this.enterRoom(dn.key, 's');
     this.cam = Math.max(0, Math.min(ROOM_W - W, p.x - W / 2));
     // roaming corrupted data: wander, chase when close, fight on contact
-    for (const f of this.room.foes) {
-      f.cool = Math.max(0, (f.cool || 0) - dt);
-      const dx = p.x - f.x, dy = p.y - f.y, d = Math.hypot(dx, dy);
-      let tx = f.tx, ty = f.ty, sp = 12;
-      if (d < 56 && f.cool <= 0) { tx = p.x; ty = p.y; sp = 19; f.wait = 0; }
-      else if (f.wait > 0) { f.wait -= dt; tx = f.x; ty = f.y; }
-      const ex = tx - f.x, ey = ty - f.y, ed = Math.hypot(ex, ey);
-      if (ed > 1) { f.x += (ex / ed) * sp * dt; f.y += (ey / ed) * sp * dt * 0.75; if (Math.abs(ex) > 1) f.dir = Math.sign(ex); }
-      else if (f.wait <= 0) { f.tx = Math.max(30, Math.min(ROOM_W - 30, f.x + (Math.random() - 0.5) * 140)); f.ty = TOP + 4 + Math.random() * (BOT - TOP - 8); f.wait = 0.8 + Math.random() * 2.2; }
-      f.y = Math.max(TOP, Math.min(BOT, f.y));
-      if (Math.abs(dx) < 13 && Math.abs(dy) < 8 && f.cool <= 0) { this.paused = true; this.keys = {}; this.target = null; this.drag = false; this.hooks.onEncounter?.(f); return; }
-    }
+    if (!this.remote && this.simFoes(dt, true)) return;
     // points of interest
     let near = null;
     for (const s of this.room.stops) if (Math.abs(s.x - p.x) < 10 && Math.abs(this.stopY(s) - p.y) < 8) near = s;
@@ -437,6 +482,11 @@ export class AdventureScene {
     for (const s of room.stops) items.push({ y: this.stopY(s), draw: () => marker(x, s, s.x - cam, this.stopY(s), now) });
     for (const f of room.foes) items.push({ y: f.y, draw: () => { const a = f.cool > 0 && Math.floor(now / 120) % 2 ? 0.45 : 1; drawSprite(x, f.gid, 'walk', now - f.t0, f.x - cam, f.y, { dir: f.dir, alpha: a }); if (f.wild) { const sy = f.y - spriteHeight(f.gid) - 6 + Math.sin(now / 200) * 1.5, sx = f.x - cam; x.fillStyle = '#ffd23f'; x.fillRect(sx - 1, sy - 3, 2, 6); x.fillRect(sx - 3, sy - 1, 6, 2); } } });
     items.push({ y: this.p.y, draw: () => drawSprite(x, this.formId, this.anim, now - this.t0, this.p.x - cam, this.p.y, { dir: this.p.dir }) });
+    const fr = this.friend;
+    if (fr && fr.k === this.key) items.push({ y: fr.y, draw: () => {
+      drawSprite(x, fr.formId, fr.anim || 'idle', now - fr.t0, fr.x - cam, fr.y, { dir: fr.dir || 1, alpha: fr.busy ? 0.55 : 1 });
+    } });
+    if (fr && fr.k === this.key && !this.bigMap) nameTag(fr.name || '', fr.x - cam, fr.y - spriteHeight(fr.formId) - 3); else nameTag('', null);
     items.sort((a, b) => a.y - b.y).forEach((it) => it.draw());
     if (this.target && !this.drag) { x.globalAlpha = 0.6; ring(x, this.target.x - cam, Math.max(TOP, Math.min(BOT, this.target.y)), 3, '#ffffff', 6, 1); x.globalAlpha = 1; }
     this.parts.draw(x);
@@ -458,6 +508,8 @@ export class AdventureScene {
       if (r.key === this.L.boss && (r.seen || r.known)) { x.fillStyle = '#ff3a3a'; const s = big ? 4 : 2; x.fillRect(rx + cw - s - (big ? 2 : 0), ry + (big ? 2 : 0), s, s); }
       if (big && r.seen) for (const f of r.foes) { x.fillStyle = f.wild ? '#ffd23f' : '#ff3a5a'; x.fillRect(rx + 2 + (f.x / ROOM_W) * (cw - 6), ry + 3 + ((f.y - TOP) / (BOT - TOP)) * (ch - 8), 2, 2); }
       if (big && r.seen) for (const s of r.stops) if (!s.done) { x.fillStyle = STOPS[s.kind].col; x.fillRect(rx + 2 + (s.x / ROOM_W) * (cw - 6), ry + 3 + s.y * (ch - 8), 2, 2); }
+      const fr = this.friend;
+      if (fr && r.key === fr.k && Math.floor(now / 300) % 2 === 1) { x.fillStyle = '#ff9be0'; if (big) { const px = rx + (fr.x / ROOM_W) * (cw - 3), py = ry + ((fr.y - TOP) / (BOT - TOP)) * (ch - 3); x.fillRect(px, py, 3, 3); } else x.fillRect(rx + 2, ry + 1, cw - 4, ch - 2); }
       if (r.key === this.key && Math.floor(now / 300) % 2 === 0) { x.fillStyle = '#ffffff'; if (big) { const px = rx + (this.p.x / ROOM_W) * (cw - 3), py = ry + ((this.p.y - TOP) / (BOT - TOP)) * (ch - 3); x.fillRect(px, py, 3, 3); } else x.fillRect(rx + 2, ry + 1, cw - 4, ch - 2); }
     }
   }

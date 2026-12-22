@@ -3,8 +3,8 @@
 // never the save); after that, game messages go phone-to-phone, or through PeerJS's relay servers
 // when a network blocks direct links. EXTERNAL SERVICE: 0.peerjs.com (free, no account or key).
 
-export const PROTO = 1;                      // bump when friend-play messages change
-const PREFIX = 'bitlink-p' + PROTO + '-';    // only games that speak the same version can meet
+export const PROTO = 2;                      // bump when friend-play messages change (checked on hello)
+const PREFIX = 'bitlink-p1-';                // fixed, so different versions still meet and can say "please update"
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 let lib = null, peer = null, conn = null, role = null, closing = false;

@@ -11,12 +11,18 @@ import { getMove } from '../data/moves.js';
 import { sfx } from '../core/audio.js';
 
 export const POS = { e: { x: 148, y: 108 }, p: { x: 50, y: 156 } };
+// team battles: my partner up front, my friend's partner just behind
+const POS_TEAM = { e: { x: 150, y: 108 }, p: { x: 62, y: 158 }, a: { x: 24, y: 134 } };
+const SIDES = (b) => (b.a ? ['e', 'a', 'p'] : ['e', 'p']);
+const facing = (side) => (side === 'e' ? -1 : 1);
+const opp = (side) => (side === 'e' ? 'p' : 'e');
 
 export class BattleScene {
   constructor(game, b, theme) {
     this.g = game; this.b = b; this.theme = theme; this.tod = timeOfDay();
     this.parts = new Particles();
-    this.fx = { p: this.blank('p'), e: this.blank('e') };
+    this.fx = { p: this.blank('p'), e: this.blank('e'), a: this.blank('a') };
+    this.pos = b.a ? POS_TEAM : POS;
     this.proj = [];
     this.shake = 0;
     this.dim = 0; this.pillar = null;
@@ -24,8 +30,8 @@ export class BattleScene {
   blank(side) { return { anim: 'idle', t0: 0, dx: 0, dy: 0, alpha: 1, tint: null, tintAmt: 0, form: null, guard: false, aura: 0 }; }
   formOf(side) { return this.fx[side].form || this.b[side].formId; }
   setAnim(side, a) { this.fx[side].anim = a; this.fx[side].t0 = performance.now(); }
-  center(side) { const f = this.formOf(side); return { x: POS[side].x, y: POS[side].y - formHeight(f) * 0.45 }; }
-  top(side) { return POS[side].y - formHeight(this.formOf(side)) - 4; }
+  center(side) { const f = this.formOf(side); return { x: this.pos[side].x, y: this.pos[side].y - formHeight(f) * 0.45 }; }
+  top(side) { return this.pos[side].y - formHeight(this.formOf(side)) - 4; }
 
   update(dt) {
     this.parts.update(dt);
@@ -39,14 +45,14 @@ export class BattleScene {
     if (this.theme.startsWith('net:')) drawZone(x, this.theme.slice(4), 130, now);
     else { x.drawImage(background(this.theme, this.tod), 0, 0); drawAmbient(x, this.theme, this.tod, now); }
     // platforms
-    for (const side of ['e', 'p']) { x.fillStyle = '#00000026'; x.beginPath(); x.ellipse(POS[side].x, POS[side].y + 1, side === 'e' ? 30 : 36, 7, 0, 0, Math.PI * 2); x.fill(); }
-    for (const side of ['e', 'p']) {
-      const f = this.fx[side], P = POS[side];
+    for (const side of SIDES(this.b)) { x.fillStyle = '#00000026'; x.beginPath(); x.ellipse(this.pos[side].x, this.pos[side].y + 1, side === 'e' ? 30 : side === 'a' ? 28 : 36, side === 'a' ? 6 : 7, 0, 0, Math.PI * 2); x.fill(); }
+    for (const side of SIDES(this.b)) {
+      const f = this.fx[side], P = this.pos[side];
       if (f.aura > 0) this.drawAura(x, side, now);
       if (f.move) {
         const fr = f.move.a.frames, i = Math.max(0, Math.min(fr.length - 1, Math.floor((now - f.move.t0) / f.move.ms)));
-        drawMoveFrame(x, fr[i], f.move.a.res, P.x + f.dx, P.y + f.dy, side === 'p' ? 1 : -1, { alpha: f.alpha });
-      } else drawSprite(x, this.formOf(side), f.anim, now - f.t0, P.x + f.dx, P.y + f.dy, { dir: side === 'p' ? 1 : -1, alpha: f.alpha, tint: f.tint, tintAmt: f.tintAmt, shadow: f.alpha > 0.5 });
+        drawMoveFrame(x, fr[i], f.move.a.res, P.x + f.dx, P.y + f.dy, facing(side), { alpha: f.alpha });
+      } else drawSprite(x, this.formOf(side), f.anim, now - f.t0, P.x + f.dx, P.y + f.dy, { dir: facing(side), alpha: f.alpha, tint: f.tint, tintAmt: f.tintAmt, shadow: f.alpha > 0.5 });
       if (f.guard) { const c = this.center(side); x.strokeStyle = '#7fd8ffcc'; x.lineWidth = 1; x.beginPath(); x.arc(c.x + f.dx, c.y, formHeight(this.formOf(side)) * 0.6 + 2 + Math.sin(now / 120), 0, Math.PI * 2); x.stroke(); }
     }
     for (const pr of this.proj) this.drawProj(x, pr, now);
@@ -61,8 +67,8 @@ export class BattleScene {
     const w = (10 + Math.sin(now / 40) * 2) * k;
     const g = x.createLinearGradient(c.x - w, 0, c.x + w, 0);
     g.addColorStop(0, 'rgba(255,230,120,0)'); g.addColorStop(0.5, `rgba(255,250,210,${0.9 * p.a})`); g.addColorStop(1, 'rgba(255,230,120,0)');
-    x.fillStyle = g; x.fillRect(c.x - w, 0, w * 2, POS[p.on].y + 2);
-    x.fillStyle = `rgba(255,240,160,${0.5 * p.a})`; x.beginPath(); x.ellipse(c.x, POS[p.on].y, w * 2.2, 4, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = g; x.fillRect(c.x - w, 0, w * 2, this.pos[p.on].y + 2);
+    x.fillStyle = `rgba(255,240,160,${0.5 * p.a})`; x.beginPath(); x.ellipse(c.x, this.pos[p.on].y, w * 2.2, 4, 0, 0, Math.PI * 2); x.fill();
   }
   drawAura(x, side, now) {
     const c = this.center(side), r = formHeight(this.formOf(side)) * 0.7 * this.fx[side].aura;
@@ -108,14 +114,14 @@ export class BattleScene {
         case 'run': hud.msg('Got away safely!'); await sleep(600); break;
       }
     }
-    this.fx.p.guard = this.b.p.guarding; this.fx.e.guard = this.b.e.guarding;
+    this.fx.p.guard = this.b.p.guarding; this.fx.e.guard = this.b.e.guarding; if (this.b.a) this.fx.a.guard = this.b.a.guarding;
   }
 
   async playMove(e, hud) {
-    const att = e.who, def = att === 'p' ? 'e' : 'p', mv = getMove(e.move);
+    const att = e.who, def = e.tgt || opp(att), mv = getMove(e.move);
     const col = ELEMENTS[mv.el]?.color || '#fff';
     hud.msg(`${this.b[att].name} used ${mv.n}!`);
-    const dir = att === 'p' ? 1 : -1;
+    const dir = facing(att);
     const anim = moveAnim(this.formOf(att), e.move);
     if (anim) return this.playSignature(e, hud, anim, mv, col, dir);
     this.setAnim(att, mv.anim || 'attack'); // e.g. defensive techniques use the guard pose
@@ -159,7 +165,7 @@ export class BattleScene {
 
   // Signature attack: plays the hand-drawn frames, hit lands on the impact frame.
   async playSignature(e, hud, anim, mv, col, dir) {
-    const att = e.who, def = att === 'p' ? 'e' : 'p', F = this.fx[att];
+    const att = e.who, def = e.tgt || opp(att), F = this.fx[att];
     const stage = getFormEntry(this.formOf(att))?.form.stage || 1;
     const ms = 1000 / 12, ultimate = e.move === 'heavens_ascension';
     banner(mv.n); sfx.zap(mv.el);
@@ -192,7 +198,7 @@ export class BattleScene {
       notes.forEach((n, i) => setTimeout(() => floatText(n[0], c.x, this.top(def) + 14, n[1], 11), 150 + i * 220));
       if (e.heal) {
         const ca = this.center(att); sfx.heal();
-        for (let i = 0; i < 14; i++) this.parts.add('spark', ca.x + (Math.random() - 0.5) * 30, POS[att].y - Math.random() * 10, { col: i % 2 ? '#7dff8a' : '#fff6b0', vx: 0, vy: -30 - Math.random() * 30, life: 0.9, size: 2 });
+        for (let i = 0; i < 14; i++) this.parts.add('spark', ca.x + (Math.random() - 0.5) * 30, this.pos[att].y - Math.random() * 10, { col: i % 2 ? '#7dff8a' : '#fff6b0', vx: 0, vy: -30 - Math.random() * 30, life: 0.9, size: 2 });
         floatText('+' + e.heal, ca.x, this.top(att), '#7dff8a');
       }
     }
@@ -225,7 +231,7 @@ export class BattleScene {
     hud.msg(`${this.g.formName(e.from)} updating...`);
     f.aura = 0.6;
     for (let i = 0; i < 14; i++) {
-      this.parts.add('spark', c().x + (Math.random() - 0.5) * 40, POS[side].y, { col: i % 2 ? '#4fd6ff' : '#ffffff', vx: 0, vy: -60 - Math.random() * 40, life: 0.8, size: 2 });
+      this.parts.add('spark', c().x + (Math.random() - 0.5) * 40, this.pos[side].y, { col: i % 2 ? '#4fd6ff' : '#ffffff', vx: 0, vy: -60 - Math.random() * 40, life: 0.8, size: 2 });
       f.tint = '#ffffff'; f.tintAmt = Math.min(1, i / 8);
       if (i > 6) f.form = i % 2 ? e.to : e.from;
       f.aura = 0.6 + i * 0.06;
@@ -237,7 +243,7 @@ export class BattleScene {
     banner(name, 'UPDATE COMPLETE!');
     this.setAnim(side, 'happy');
     hud.update(); await sleep(1500);
-    this.setAnim(side, 'idle'); f.aura = side === 'p' ? 0.35 : 0;
+    this.setAnim(side, 'idle'); f.aura = side === 'e' ? 0 : 0.35;
     hud.msg(`${this.b[side].name} became ${name}!`); await sleep(400);
   }
   async playRevert(e, hud) {

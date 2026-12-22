@@ -93,6 +93,14 @@ export function bubble(text, x, y, ms = 2400) {
   const el = document.createElement('div'); el.className = 'bubble'; el.textContent = text; pos(el, Math.max(30, Math.min(W - 30, x)), Math.max(18, y));
   overlay.appendChild(el); bubbleEl = el; bubbleT = setTimeout(() => el.remove(), ms);
 }
+// a small name tag that follows a sprite (adventure together); hidden when x is null
+let tagEl = null;
+export function nameTag(name, x, y) {
+  if (x == null) { tagEl?.remove(); tagEl = null; return; }
+  if (!tagEl?.isConnected) { tagEl = document.createElement('div'); tagEl.className = 'nametag'; overlay.appendChild(tagEl); }
+  if (tagEl.textContent !== name) tagEl.textContent = name;
+  pos(tagEl, x, Math.max(10, y));
+}
 export function moveBubble(x, y) { if (bubbleEl?.isConnected) pos(bubbleEl, Math.max(30, Math.min(W - 30, x)), Math.max(18, y)); }
 export function banner(title, sub = '') {
   const el = document.createElement('div'); el.className = 'banner';
