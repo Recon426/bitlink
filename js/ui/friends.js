@@ -13,7 +13,7 @@ import { ZONES, getZone } from '../data/zones.js';
 import { startCoopRun } from './net.js';
 import { sfx } from '../core/audio.js';
 
-// PLACEHOLDER rewards for a friendly battle (no bits or items, so it can't be farmed).
+// Rewards for a friendly battle (approved; no bits or items, so it can't be farmed).
 export const FRIENDLY = { winXp: 0.6, bondWin: 8, bondLose: 5 };
 
 const F = { phase: 'idle', code: '', friend: null, game: null, waitingAnswer: false, ctl: null, run: null, vs: null, err: '' };

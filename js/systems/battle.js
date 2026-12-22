@@ -51,7 +51,7 @@ export function startFriendBattle(s, f) {
 }
 
 // Team battle on an adventure together: my partner (p) and my friend's partner (a) against one foe (e).
-// PLACEHOLDER: the foe gets extra HP because it faces two partners.
+// The foe gets extra HP because it faces two partners (approved: x1.8).
 export const COOP = { foeHp: 1.8 };
 export function startCoopBattle(s, f, spec) {
   const b = startBattle(s, { ...spec, perm: { ...spec.perm, hp: Math.round(spec.perm.hp * COOP.foeHp) } }, 'wild');
