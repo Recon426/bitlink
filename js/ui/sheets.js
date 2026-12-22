@@ -12,7 +12,7 @@ import { ELEMENTS, ELEMENT_IDS, TYPE_CHART, COMBAT, matchups, effectiveness } fr
 import { getMove, kindTag } from '../data/moves.js';
 import { exportCode, importCode, wipe, save, maxPartner } from '../core/store.js';
 import { setSound, sfx, testSound } from '../core/audio.js';
-import { setMusic } from '../core/music.js';
+import { setMusic, setRetro } from '../core/music.js';
 import { ARENA } from '../systems/encounters.js';
 import { packsSheet } from './packs.js';
 import { FRAMES } from '../data/frames.js';
@@ -271,6 +271,7 @@ export function settingsSheet(game) {
   openSheet('Settings & backup', `
     <button class="tile" data-a="sound" style="width:100%"><div class="ic">${icon('star', 'var(--acc)')}</div><div><b>Sound</b><span>${s.settings.sound !== false ? 'On' : 'Off'}</span></div></button>
     <button class="tile" data-a="music" style="width:100%;margin-top:8px"><div class="ic">${icon('star', 'var(--acc)')}</div><div><b>Music</b><span>${s.settings.music !== false ? 'On' : 'Off'}</span></div></button>
+    <button class="tile" data-a="retro" style="width:100%;margin-top:8px"><div class="ic">${icon('star', 'var(--acc)')}</div><div><b>Battle music style</b><span>${s.settings.retro !== false ? '16-bit' : 'Original'}</span></div></button>
     <button class="tile" data-a="vibrate" style="width:100%;margin-top:8px"><div class="ic">${icon('bolt', 'var(--acc)')}</div><div><b>Vibration</b><span>${s.settings.vibrate !== false ? 'On' : 'Off'} · training feedback (where supported)</span></div></button>
     <button class="cta ghost" data-a="testsound" style="margin-top:8px">Test sound</button>
     <p style="margin-top:6px">No sound? Turn up the volume. On older iPhones, also switch off silent mode (the switch on the side).</p>
@@ -307,6 +308,7 @@ export function settingsSheet(game) {
       if (url && !/^https?:\/\//i.test(url)) { toast('Enter a full address starting with https://'); return; }
       s.settings.aiEndpoint = url ? { url, model } : null; game.persist(); toast(url ? 'Server saved.' : 'Server cleared.'); }
     if (a === 'vibrate') { s.settings.vibrate = s.settings.vibrate === false; game.persist(); settingsSheet(game); }
+    if (a === 'retro') { s.settings.retro = s.settings.retro === false; setRetro(s.settings.retro); game.persist(); settingsSheet(game); }
     if (a === 'music') { s.settings.music = s.settings.music === false; setMusic(s.settings.music); game.persist(); settingsSheet(game); }
     if (a === 'sound') { s.settings.sound = s.settings.sound === false; setSound(s.settings.sound); game.persist(); settingsSheet(game); }
     if (a === 'copy') { try { await navigator.clipboard.writeText(b.querySelector('#code').value); toast('Backup code copied.'); } catch { b.querySelector('#code').select(); toast('Select the code and copy it manually.'); } }

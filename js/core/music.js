@@ -35,7 +35,14 @@ const midi = (n) => { const m = n.match(/^([A-G]#?)(\d)$/); return m ? NOTE[m[1]
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 // Tracks the player supplied as audio files (looped). Synth version is the fallback.
-const FILES = { battle: 'assets/music/battle.mp3' };
+// The battle song has a 16-bit console version (the same recording run through SNES-style sound) and the original.
+const FILES = { battle: 'assets/music/battle16.mp3' };
+const FILE_SETS = { retro: 'assets/music/battle16.mp3', original: 'assets/music/battle.mp3' };
+export function setRetro(v) {
+  const f = v ? FILE_SETS.retro : FILE_SETS.original; if (FILES.battle === f) return;
+  FILES.battle = f; fileFailed = {};
+  if (cur === 'battle' && el && !el.paused) { el.src = f; el.play().catch(() => {}); }
+}
 const FILE_VOL = 0.3;
 let el = null, elSrc = null, elGain = null, fileFailed = {};
 
@@ -59,18 +66,38 @@ function stopFile() {
   elGain.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
   setTimeout(() => { if (cur && FILES[cur]) return; e.pause(); }, 500);
 }
+function makeEl(ctx, out) {
+  el = new Audio(); el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
+  try { elSrc = ctx.createMediaElementSource(el); elGain = ctx.createGain(); elGain.gain.value = 0; elSrc.connect(elGain).connect(out || ctx.destination); }
+  catch { elGain = null; }
+  el.addEventListener('error', () => { if (!el.getAttribute('src')) return; fileFailed[cur] = true; if (cur) { const c = cur; cur = null; start(c); } });
+}
+// iPhones only let a sound file start inside a tap. Adventure battles begin when you walk into an
+// enemy, not on a tap, so the song element is started (silently) during the first tap and reused.
+let primed = false;
+export function primeMusic() {
+  if (primed) return; const { ctx, out } = getAudio(); if (!ctx) return;
+  primed = true;
+  if (!el) makeEl(ctx, out);
+  if (!el.getAttribute('src')) el.src = FILES.battle;
+  if (el.paused) { const was = el.muted; el.muted = true; el.play().then(() => { if (!(cur && FILES[cur])) el.pause(); el.muted = was; }).catch(() => { el.muted = was; primed = false; }); }
+}
+onAudioUnlock(primeMusic);
+if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => primeMusic(), true);
+let retryArmed = false;
+function retryOnTap(name) { // if the phone still refused, start the song on the next tap instead of giving up
+  if (retryArmed) return; retryArmed = true;
+  const go = () => { retryArmed = false; window.removeEventListener('pointerdown', go, true); if (cur === name && el && el.paused) el.play().catch(() => {}); };
+  window.addEventListener('pointerdown', go, true);
+}
 function startFile(name, ctx, out) {
-  if (!el) {
-    el = new Audio(); el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
-    try { elSrc = ctx.createMediaElementSource(el); elGain = ctx.createGain(); elSrc.connect(elGain).connect(out || ctx.destination); }
-    catch { elGain = null; }
-    el.addEventListener('error', () => { fileFailed[cur] = true; if (cur) { const c = cur; cur = null; start(c); } });
-  }
+  if (!el) makeEl(ctx, out);
   if (!el.src.endsWith(FILES[name])) el.src = FILES[name];
   el.currentTime = 0;
   if (elGain) { elGain.gain.cancelScheduledValues(ctx.currentTime); elGain.gain.setValueAtTime(0, ctx.currentTime); elGain.gain.setTargetAtTime(FILE_VOL, ctx.currentTime, 0.25); }
   else el.volume = 0.6;
-  el.play().catch(() => { fileFailed[name] = true; if (cur === name) { cur = null; start(name); } });
+  el.muted = false;
+  el.play().catch((err) => { if (err && err.name === 'NotAllowedError') { retryOnTap(name); return; } fileFailed[name] = true; if (cur === name) { cur = null; start(name); } });
 }
 
 function start(name) {

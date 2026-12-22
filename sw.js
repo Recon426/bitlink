@@ -1,5 +1,5 @@
 // Offline support: cache the app shell, serve cache-first, refresh in background.
-const VERSION = 'bitlink-share-v22';
+const VERSION = 'bitlink-share-v23';
 const SHELL = [
   './',
   './css/style.css',
@@ -16,6 +16,7 @@ const SHELL = [
   './js/core/audio.js',
   './js/core/music.js',
   './assets/music/battle.mp3',
+  './assets/music/battle16.mp3',
   './js/core/store.js',
   './js/data/items.js',
   './js/data/moves.js',
@@ -23,6 +24,7 @@ const SHELL = [
   './js/data/types.js',
   './js/main.js',
   './js/scenes/battle.js',
+  './js/scenes/movefx.js',
   './js/scenes/engine.js',
   './js/scenes/habitat.js',
   './js/scenes/net.js',

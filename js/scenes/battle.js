@@ -9,6 +9,7 @@ import * as Music from '../core/music.js';
 import { ELEMENTS, STATUS } from '../data/types.js';
 import { getMove } from '../data/moves.js';
 import { sfx } from '../core/audio.js';
+import { moveLook, shot, impact, drawEfx } from './movefx.js';
 
 export const POS = { e: { x: 148, y: 108 }, p: { x: 50, y: 156 } };
 // team battles: my partner up front, my friend's partner just behind
@@ -23,7 +24,7 @@ export class BattleScene {
     this.parts = new Particles();
     this.fx = { p: this.blank('p'), e: this.blank('e'), a: this.blank('a') };
     this.pos = b.a ? POS_TEAM : POS;
-    this.proj = [];
+    this.proj = []; this.efx = [];
     this.shake = 0;
     this.dim = 0; this.pillar = null;
   }
@@ -56,6 +57,7 @@ export class BattleScene {
       if (f.guard) { const c = this.center(side); x.strokeStyle = '#7fd8ffcc'; x.lineWidth = 1; x.beginPath(); x.arc(c.x + f.dx, c.y, formHeight(this.formOf(side)) * 0.6 + 2 + Math.sin(now / 120), 0, Math.PI * 2); x.stroke(); }
     }
     for (const pr of this.proj) this.drawProj(x, pr, now);
+    drawEfx(this, x, now);
     if (this.pillar) this.drawPillar(x, now);
     this.parts.draw(x);
     x.restore();
@@ -132,11 +134,14 @@ export class BattleScene {
       if (e.buff) floatText(`${e.buff.stat.toUpperCase()} up`, c.x, this.top(att) + 10, '#ffd23f', 12);
       hud.update(); await sleep(550); this.setAnim(att, 'idle'); return;
     }
+    const look = moveLook(e.move, mv);
     if (mv.k === 'p') {
+      shot(this, { ...look, shot: 'dash' }, att, def, 200);
       for (let i = 0; i <= 6; i++) { this.fx[att].dx = dir * i * 7; this.fx[att].dy = -dir * i * 3.5; await sleep(18); }
     } else {
       sfx.zap(mv.el);
-      this.proj.push({ from: att, to: def, t: 0, dur: 0.35, col, size: 2 + Math.min(3, Math.floor(mv.p / 30)) });
+      if (look.shot === 'dash' || look.shot === 'none') this.proj.push({ from: att, to: def, t: 0, dur: 0.35, col, size: 2 + Math.min(3, Math.floor(mv.p / 30)) });
+      else shot(this, look, att, def, 350);
       await sleep(360);
     }
     const c = this.center(def);
@@ -145,7 +150,7 @@ export class BattleScene {
       e.crit ? sfx.crit() : sfx.hit();
       this.shake = e.crit ? 6 : 3;
       this.setAnim(def, 'hurt'); this.fx[def].tint = '#ffffff'; this.fx[def].tintAmt = 0.85;
-      this.parts.burst('spark', c.x, c.y, e.crit ? 22 : 12, { col, speed: 60, size: 2, life: 0.5 });
+      impact(this, look, def, e.crit);
       floatText((e.crit ? 'CRIT ' : '') + e.dmg, c.x, this.top(def), e.crit ? '#ffd23f' : '#ffffff', e.crit ? 20 : 16);
       hud.update();
       await sleep(90); this.fx[def].tint = null; await sleep(90); this.fx[def].tint = '#ffffff'; await sleep(70); this.fx[def].tint = null;
@@ -175,8 +180,9 @@ export class BattleScene {
     const c0 = this.center(att);
     this.parts.burst('spark', c0.x, c0.y, 6 + stage * 4, { col, speed: 20 + stage * 8, size: 1 + (stage > 2 ? 1 : 0), life: 0.5 });
     await sleep(Math.max(0, anim.impact * ms - (ultimate ? 220 : 0)));
-    if (mv.k === 'p') { for (let i = 0; i <= 4; i++) { F.dx = dir * i * 6; await sleep(14); } }
-    else if (!ultimate) { this.proj.push({ from: att, to: def, t: 0, dur: 0.22, col, size: 2 + stage }); await sleep(220); }
+    const look = moveLook(e.move, mv);
+    if (look.shot !== 'dash' && look.shot !== 'none' && !ultimate) { shot(this, look, att, def, 240); await sleep(mv.k === 'p' ? 120 : 240); }
+    if (mv.k === 'p') { shot(this, { ...look, shot: 'dash' }, att, def, 160); for (let i = 0; i <= 4; i++) { F.dx = dir * i * 6; await sleep(14); } }
     if (ultimate) { this.pillar = { on: def, t0: performance.now(), a: 1 }; await sleep(200); }
     const c = this.center(def);
     if (e.miss) { floatText('Miss', c.x, this.top(def), '#c9ced6'); sfx.miss(); this.fx[def].dx = -dir * 8; await sleep(250); this.fx[def].dx = 0; }
@@ -185,7 +191,7 @@ export class BattleScene {
       this.shake = (e.crit ? 6 : 3) + stage;
       if (stage >= 4) flash();
       this.setAnim(def, 'hurt'); this.fx[def].tint = '#ffffff'; this.fx[def].tintAmt = 0.85;
-      this.parts.burst('spark', c.x, c.y, (e.crit ? 22 : 12) + stage * 4, { col, speed: 60 + stage * 10, size: 2, life: 0.5 });
+      impact(this, look, def, e.crit || stage >= 4);
       floatText((e.crit ? 'CRIT ' : '') + e.dmg, c.x, this.top(def), e.crit ? '#ffd23f' : '#ffffff', e.crit ? 20 : 16);
       hud.update();
       await sleep(90); this.fx[def].tint = null; await sleep(90); this.fx[def].tint = '#ffffff'; await sleep(70); this.fx[def].tint = null;

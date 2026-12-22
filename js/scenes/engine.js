@@ -1,4 +1,5 @@
 // Canvas loop, sprite drawing, overlay text and particles shared by all scenes.
+import { drawPart } from './movefx.js';
 import { W, H } from './world.js';
 export const SCALE = 3; // backing pixels per world pixel
 import { frameAt } from '../sprites/provider.js';
@@ -114,7 +115,7 @@ export function flash() { const el = document.createElement('div'); el.className
 // Particles ---------------------------------------------------------------
 export class Particles {
   constructor() { this.list = []; }
-  add(kind, x, y, o = {}) { this.list.push({ kind, x, y, vx: o.vx ?? (Math.random() - 0.5) * 20, vy: o.vy ?? -20 - Math.random() * 20, life: o.life ?? 1.2, max: o.life ?? 1.2, col: o.col, g: o.g ?? 0, size: o.size ?? 1 }); }
+  add(kind, x, y, o = {}) { this.list.push({ kind, x, y, k: o.k, dark: o.dark, vx: o.vx ?? (Math.random() - 0.5) * 20, vy: o.vy ?? -20 - Math.random() * 20, life: o.life ?? 1.2, max: o.life ?? 1.2, col: o.col, g: o.g ?? 0, size: o.size ?? 1 }); }
   burst(kind, x, y, n, o = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = (o.speed ?? 40) * (0.4 + Math.random() * 0.8); this.add(kind, x, y, { ...o, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp }); } }
   update(dt) { for (const p of this.list) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.life -= dt; } this.list = this.list.filter((p) => p.life > 0); }
   draw(x) {
@@ -124,6 +125,7 @@ export class Particles {
       if (p.kind === 'heart') { x.fillStyle = p.col || '#ff5a8a'; x.fillRect(X - 2, Y - 1, 2, 2); x.fillRect(X + 1, Y - 1, 2, 2); x.fillRect(X - 2, Y, 5, 2); x.fillRect(X - 1, Y + 2, 3, 1); x.fillRect(X, Y + 3, 1, 1); }
       else if (p.kind === 'z') { x.fillStyle = '#ffffff'; x.fillRect(X, Y, 4, 1); x.fillRect(X + 2, Y + 1, 1, 1); x.fillRect(X + 1, Y + 2, 1, 1); x.fillRect(X, Y + 3, 4, 1); }
       else if (p.kind === 'note') { x.fillStyle = p.col || '#ffd23f'; x.fillRect(X + 2, Y - 4, 1, 5); x.fillRect(X, Y, 3, 2); x.fillRect(X + 3, Y - 4, 2, 1); }
+      else if (p.kind === 'fx') drawPart(x, p, X, Y, performance.now());
       else if (p.kind === 'sweat') { x.fillStyle = '#9ad8ff'; x.fillRect(X, Y, 1, 2); x.fillRect(X - 1, Y + 1, 3, 2); }
       else { const s = p.size; x.fillStyle = p.col || '#ffffff'; x.fillRect(X, Y, s, s); if (s > 1) { x.fillRect(X - 1, Y + s / 2 - 0.5, s + 2, 1); } }
     }

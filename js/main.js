@@ -432,7 +432,7 @@ async function boot() {
 
 export async function startGame(s, greet) {
   const away = Date.now() - (s.lastSeen || Date.now());
-  game.s = s; discover(s, s.p.species, 'partner'); setSound(s.settings.sound !== false); Music.setMusic(s.settings.music !== false); applyShell(); Music.play('home');
+  game.s = s; discover(s, s.p.species, 'partner'); setSound(s.settings.sound !== false); Music.setMusic(s.settings.music !== false); Music.setRetro(s.settings.retro !== false); applyShell(); Music.play('home');
   game.companion = new Companion(s);
   tick(s);
   await initPacks(s);
