@@ -1,5 +1,5 @@
 // Corrupted data: the enemies of The Net. Not Bitlinks: broken files, spam and lost packets
-// that came alive. PLACEHOLDER: names, stats and moves await approval.
+// that came alive. Names, stats and moves approved.
 import { registerForm } from './species.js';
 
 const B = (hp, atk, spa, def, spd) => ({ hp, atk, spa, def, spd });
@@ -42,7 +42,7 @@ export const isGlitch = (id) => typeof id === 'string' && id.startsWith('g_');
 export const randomEl = (rng = Math.random) => Object.keys(EL_MOVES)[Math.floor(rng() * 8)];
 
 // Every enemy rolls a random element per encounter. Its colours and attacks follow that element.
-// PLACEHOLDER: the element-to-move table awaits approval.
+// The element-to-move table is approved.
 export const EL_MOVES = {
   nature: ['rot_bite', 'link_rot'], water: ['buffer_wave', 'pixel_flood'], fire: ['flame_post', 'caps_rage'], electric: ['ping_spam', 'clickbait_zap'],
   earth: ['spam_slam', 'package_drop'], wind: ['packet_gust', 'desync'], light: ['captcha_flash', 'rank_beam'], dark: ['null_pointer', 'dead_link'],

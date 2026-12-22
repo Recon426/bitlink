@@ -12,9 +12,9 @@ export function energyTrait(s) { const e = getSpecies(s.p.species)?.energy; retu
 // The form the partner stays in at home (and starts battles in). Any unlocked form of its line.
 export function homeForm(s) { const f = s.p.form; return f && f !== s.p.species && s.unlocked?.includes(f) && getFormEntry(f) ? f : s.p.species; }
 export const homeStage = (s) => getFormEntry(homeForm(s))?.form.stage || 1;
-// Higher forms recover energy more slowly (PLACEHOLDER rates).
+// Higher forms recover energy more slowly (approved rates).
 export const STAGE_REGEN = { 1: 1, 2: 0.75, 3: 0.55, 4: 0.4 };
-// Bond raises experience gain: up to +50% at 1000 bond (PLACEHOLDER rate).
+// Bond raises experience gain: up to +50% at 1000 bond (approved rate).
 export const bondXpBonus = (bond) => Math.round((bond / 1000) * 50);
 
 export const TRAININGS = {

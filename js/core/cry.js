@@ -1,6 +1,6 @@
 // Unique creature cries, synthesised (no audio files). Each Bitlink family gets its own voice from a
 // hash of its id: pitch, waveform, syllables, contour, vibrato and breath. Higher stages sound deeper
-// and longer. Corrupted-data enemies get a bit-crushed glitch screech. (PLACEHOLDER voices.)
+// and longer. Corrupted-data enemies get a bit-crushed glitch screech. (approved voices)
 import { getAudio, soundOn } from './audio.js';
 import { getFormEntry } from '../data/species.js';
 

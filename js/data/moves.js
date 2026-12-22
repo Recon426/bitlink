@@ -175,7 +175,7 @@ export const MOVES = {
   verdant_maw: { n: 'Verdant Maw',   k: 'p', p: 76, c: 22, el: 'nature', acc: 0.92 },
   spore_field: { n: 'Spore Field',   k: 's', p: 70, c: 21, el: 'nature', acc: 0.95, fx: { st: 'poison', ch: 0.4 } },
   elder_grove: { n: 'Elder Grove',   k: 's', p: 98, c: 30, el: 'nature', acc: 0.92, fx: { heal: 0.15 } },
-  // Corrupted data (adventure enemies only). PLACEHOLDER names and numbers, awaiting approval.
+  // Corrupted data (adventure enemies only). Names and numbers approved.
   rot_bite:      { n: 'Rot Bite',      k: 'p', p: 32, c: 0,  el: 'nature',   acc: 0.96, fx: { st: 'poison', ch: 0.15 } },
   link_rot:      { n: 'Link Rot',      k: 's', p: 54, c: 14, el: 'nature',   acc: 0.94, fx: { st: 'poison', ch: 0.3 } },
   buffer_wave:   { n: 'Buffer Wave',   k: 's', p: 32, c: 0,  el: 'water',    acc: 0.96, fx: { st: 'slow', ch: 0.2 } },

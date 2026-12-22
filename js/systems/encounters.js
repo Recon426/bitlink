@@ -59,7 +59,7 @@ export function settleBattle(s, b) {
     s.stats.wins++;
     s.defeated[e.formId] = (s.defeated[e.formId] || 0) + 1;
     out.xp = Math.round((14 + e.level * 5) * (1 + (stage - 1) * 0.5) * (b.kind === 'arena' ? 1.3 : 1));
-    // Adventure bosses: bonus experience on top (PLACEHOLDER: ×2.5).
+    // Adventure bosses: bonus experience on top (approved: ×2.5 total).
     if (b.boss) { out.bossXp = Math.round(out.xp * 1.5); out.xp += out.bossXp; }
     out.bits = Math.round(8 + e.level * 3 * (1 + (stage - 1) * 0.4) * (b.kind === 'arena' ? 2 : 1));
     if (!b.evolved && stage >= 2) s.flags.underdog = true;

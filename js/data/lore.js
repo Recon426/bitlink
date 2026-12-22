@@ -307,7 +307,7 @@ export const LORE = {
     },
   },
   bud: {
-    // title is a placeholder from the doc heading ("Bud: The Orchid Line"). The doc uses no gendered pronoun ("its back"), so Bud is "it".
+    // title approved ("Orchid Hunter", from the doc heading "Bud: The Orchid Line"). The doc uses no gendered pronoun ("its back"), so Bud is "it".
     family: 8, title: 'Orchid Hunter', pronoun: 'it',
     origin: 'Bud emerged from humanity\'s interactions with AI while studying insects, flowers, gardening, natural camouflage and the relationships between predators and their environment. It was inspired by the orchid mantis, a hunter that hides in plain sight by resembling a flower.',
     lore: 'Bud is graceful, patient and observant. It appreciates the beauty and balance of nature, including predation, and prefers timing over brute force. All four forms share one consciousness.',

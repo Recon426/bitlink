@@ -1,5 +1,5 @@
 // The Net: adventure zones. Each zone is a generic type of website (never a real brand)
-// with a home element. PLACEHOLDER: zone names, unlock levels and blurbs await approval.
+// with a home element. Zone names, unlock levels and blurbs approved.
 // Stops are empty frames for now (battles, pickups, events and bosses get filled in later).
 
 export const ZONES = [

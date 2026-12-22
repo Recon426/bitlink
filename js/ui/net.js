@@ -20,7 +20,7 @@ import { owns, addPartner } from '../systems/team.js';
 import { discover } from '../data/creatures.js';
 import { playCry } from '../core/cry.js';
 
-// Wild Bitlinks: only the creator's own families, and none already on the team. (PLACEHOLDER odds.)
+// Wild Bitlinks: only the creator's own families, and none already on the team. (approved odds)
 export const WILD = { room: 0.15, max: 2, join: 0.5 };
 function addWilds(s, zone, layout) {
   const pool = SPECIES.filter((sp) => LORE[sp.id] && !owns(s, sp.id));
@@ -70,7 +70,7 @@ function give(game, { bits = 0, item = null, n = 1 }) {
   return parts.join(', ');
 }
 
-// Choice events (PLACEHOLDER content). run() returns { msg, loot?, fight? }.
+// Choice events (approved content). run() returns { msg, loot?, fight? }.
 const EVENTS = [
   { text: 'A pop-up window flashes: CONGRATULATIONS, CLAIM YOUR PRIZE!', opts: [['open', 'Claim it'], ['close', 'Close it']],
     run: (id) => id === 'close' ? { msg: 'Smart. The pop-up fizzles away and leaves a few bits behind.', loot: { bits: 6 } }
