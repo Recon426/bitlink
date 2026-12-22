@@ -62,7 +62,7 @@ export function makeLayout(foeIds = [], rng = Math.random, size = 7) {
   return { rooms, start, boss };
 }
 
-// Loot tables (PLACEHOLDER odds). Caches: bits plus usually an item. Rare items are Net-only.
+// Loot tables (approved odds). Caches: bits plus usually an item. Rare items are Net-only.
 export const LOOT = { common: ['disk', 'sp_drink', 'cookie', 'cookie', 'berry', 'tonic', 'cleanse', 'exp_shard', 'exp_shard'], rare: ['firewall', 'overclock', 'link_chip', 'restore_point', 'turbo_patch', 'turbo_patch'] };
 export function rollLoot(zone, rng = Math.random, rareChance = 0.2) {
   const bits = 8 + zone.unlock * 2 + Math.floor(rng() * 10);

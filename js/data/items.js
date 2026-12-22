@@ -9,7 +9,7 @@ export const ITEMS = {
   sp_drink:  { n: 'SP Drink',       use: 'battle', price: 20,  desc: 'Restores 20 SP in battle.', fx: { sp: 20 }, icon: 'drink' },
   link_chip: { n: 'Link Chip',      use: 'both',   price: 45,  desc: 'Restores 40 Link energy.', fx: { link: 40 }, icon: 'chip' },
   cleanse:   { n: 'Patch Cleaner',  use: 'battle', price: 18,  desc: 'Cures status effects.', fx: { cure: true }, icon: 'patch' },
-  // Found only in The Net (adventure). PLACEHOLDER names and effects, awaiting approval.
+  // Found only in The Net (adventure). Names and effects approved.
   cookie:        { n: 'Cache Cookie',   use: 'care',   price: 0, net: true, desc: 'A crunchy leftover from a website. Tasty!', fx: { hunger: 25, happy: 8 }, icon: 'cookie' },
   firewall:      { n: 'Firewall',       use: 'battle', price: 0, net: true, desc: 'Sharply raises Defense in battle.', fx: { buff: { def: 2 } }, icon: 'firewall' },
   overclock:     { n: 'Overclock Chip', use: 'battle', price: 0, net: true, desc: 'Raises Attack and Sp. Attack in battle.', fx: { buff: { atk: 1, spa: 1 } }, icon: 'overclock' },
