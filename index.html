@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Bitlink</title>
+<meta name="claude:search" content="Bitlink is a mobile virtual pet game: pick an original pixel-art creature partner, raise it in an animated habitat with feeding, training minigames, play and rest, then fight turn-based battles where it temporarily evolves into stronger forms. It looks like a handheld digital pet device with a glowing pixel screen. Similar to classic virtual pets and monster-raising RPGs.">
+<meta name="theme-color" content="#ff6b2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bitlink">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app" class="device">
+  <header class="top">
+    <button id="who" class="who" aria-label="Partner status">
+      <span id="pname" class="pname">Bitlink</span>
+      <span id="plv" class="plv"></span>
+    </button>
+    <div class="xp"><i id="xpbar"></i></div>
+    <div id="bits" class="bits"></div>
+  </header>
+
+  <div class="bezel">
+    <div class="screen" id="screen">
+      <canvas id="view" width="200" height="170"></canvas>
+      <div id="overlay" class="overlay"></div>
+    </div>
+    <div class="leds"><i></i><i></i><i></i><span>BITLINK</span></div>
+  </div>
+
+  <div id="meters" class="meters"></div>
+  <nav id="dock" class="dock"></nav>
+</div>
+
+<div id="sheet" class="sheet" aria-hidden="true">
+  <div class="sheet-card">
+    <div class="sheet-head"><h2 id="sheet-title"></h2><button id="sheet-close" class="x" aria-label="Close">Close</button></div>
+    <div id="sheet-body" class="sheet-body"></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<div id="boot" class="boot"><b>BITLINK</b><span>Loading…</span></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
