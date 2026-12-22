@@ -450,3 +450,11 @@ body.framed.fsheet-top .sheet.open .sheet-card { transform: none; }
 .dock.pad { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .dock.pad .btn { min-height: 56px; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .dock.pad .msg { font-size: 13px; }
+
+/* attack category labels (Physical / Special / Support) */
+.mv-kind { display: inline-block; font-weight: 700; font-size: 10px; letter-spacing: .02em; color: #1b1d24; background: var(--kc); border-radius: 4px; padding: 0 4px; line-height: 13px; vertical-align: 1px; }
+.btn small .mv-kind { font-size: 10px; line-height: 13px; padding: 0 4px; }
+.ldx-move span.mv-kind, .mv-list .mv-kind { color: #1b1d24; font-size: 10px; margin-right: 2px; }
+.mv-list { display: grid; gap: 4px; margin: 6px 0; }
+.mv-list > div { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.mv-list small { margin-left: auto; color: var(--mut); font-size: 11px; }

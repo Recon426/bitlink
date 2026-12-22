@@ -9,7 +9,7 @@ import { playEvoCutscene } from './evoscene.js';
 import { playCry } from '../core/cry.js';
 import { requirements, masteryLevel, MASTERY_STEPS, STAT_LABEL, evoCost, drainPerTurn } from '../systems/evolution.js';
 import { ELEMENTS, ELEMENT_IDS, TYPE_CHART, COMBAT, matchups, effectiveness } from '../data/types.js';
-import { getMove } from '../data/moves.js';
+import { getMove, kindTag } from '../data/moves.js';
 import { exportCode, importCode, wipe, save, maxPartner } from '../core/store.js';
 import { setSound, sfx, testSound } from '../core/audio.js';
 import { setMusic } from '../core/music.js';
@@ -152,7 +152,7 @@ export function treeSheet(game, focus) {
       b.querySelector('#fd').innerHTML = `<div class="section">${on ? esc(game.formName(id)) : 'Locked form'} · ${STAGE_NAMES[form.stage]}</div>
         ${form.stage > 1 ? `<p>Stat boost: ${Object.entries(form.mult).map(([k, v]) => `${k.toUpperCase()} ×${v.toFixed(2)}`).join(' · ')}<br>
         Cost from base: ${evoCost(s, sp.id, id)} Link · drain ${drainPerTurn(s, id)}/turn · mastery ${m}/5 (${s.mastery[id] || 0}/${MASTERY_STEPS[Math.min(5, m + 1)]} pts)</p>` : '<p>Permanent base form.</p>'}
-        <p>Moves: ${moves.map((mid) => esc(getMove(mid).n)).join(', ')}</p>
+        <div class="mv-list">${moves.map((mid) => { const m = getMove(mid); return `<div>${kindTag(m)}<b>${esc(m.n)}</b><small>${m.k === 'x' ? '' : 'Power ' + m.p + ' · '}${m.c ? m.c + ' SP' : 'Free'}</small></div>`; }).join('')}</div>
         ${req.length ? `<div class="req">${req.map((r) => `<span>${esc(r.label)}</span><span class="${r.ok ? 'ok' : 'no'}">${r.need !== undefined ? `${r.have}/${r.need}` : r.ok ? 'Done' : 'Needed'}</span>`).join('')}</div>` : ''}
         ${form.stage > 1 ? '<p>Mastery lowers cost and drain, adds +3% stats per level, and at level 2 lets you warp straight to this form.</p>' : ''}`;
       b.querySelector('#fd').scrollIntoView({ behavior: 'smooth', block: 'nearest' });

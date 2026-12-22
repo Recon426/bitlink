@@ -5,7 +5,7 @@ const ALL = ['fire', 'water', 'light', 'dark', 'wind', 'nature', 'earth', 'elect
 const COLS = 6, ROWS = 6, CELL = 26, GX = (W - COLS * CELL) / 2, GY = 62;
 
 export default {
-  id: 'intellect', title: 'Code Sync', duration: 30,
+  id: 'intellect', title: 'Code Sync', duration: 40,
   hint: 'Drag across 3+ matching symbols in a row',
   controls: [],
   setup(api) {
@@ -13,9 +13,40 @@ export default {
     const st = { types, grid: [], chain: [], wrong: null, correct: 0, incorrect: 0, cleared: 0, chains: [], puzzles: 0, need: [24, 30, 36][d],
       combo: 0, mult: 1, anim: 'idle', animT: 0, glow: 0, fall: [] };
     for (let i = 0; i < COLS * ROWS; i++) st.grid.push(this.rand(st));
+    this.ensureMove(st, null);
     return st;
   },
   rand(st) { return { t: st.types[Math.floor(Math.random() * st.types.length)], y: 0 }; },
+  // Is there at least one chain of 3 on the board? With diagonals allowed, that means some cell
+  // has two matching neighbours.
+  hasMove(st) {
+    for (let i = 0; i < COLS * ROWS; i++) if (this.mates(st, i).length >= 2) return true;
+    return false;
+  },
+  mates(st, i) {
+    const r = Math.floor(i / COLS), c = i % COLS, t = st.grid[i].t, out = [];
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue; const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && st.grid[rr * COLS + cc].t === t) out.push(rr * COLS + cc);
+    }
+    return out;
+  },
+  // Guarantee a playable board: re-roll the cells that just dropped in (or any, on a fresh board),
+  // and if luck still says no, recolour two neighbours of one of them to match it.
+  ensureMove(st, fresh) {
+    const pool = fresh && fresh.length ? fresh : [...st.grid.keys()];
+    for (let k = 0; k < 30 && !this.hasMove(st); k++) for (const i of pool) st.grid[i].t = this.rand(st).t;
+    if (this.hasMove(st)) return;
+    const i = pool[Math.floor(Math.random() * pool.length)], r = Math.floor(i / COLS), c = i % COLS, nb = [];
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if ((dr || dc) && rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) nb.push(rr * COLS + cc); }
+    nb.sort(() => Math.random() - 0.5); st.grid[nb[0]].t = st.grid[nb[1]].t = st.grid[i].t;
+  },
+  // Which cell is the finger in, and how close to its centre (0 = centre, 0.5 = edge midpoint).
+  hit(x, y) {
+    const fc = (x - GX) / CELL, fr = (y - GY) / CELL, c = Math.floor(fc), r = Math.floor(fr);
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return { i: -1, d: 1 };
+    return { i: r * COLS + c, d: Math.hypot(fc - c - 0.5, fr - r - 0.5) };
+  },
   cellAt(x, y) { const c = Math.floor((x - GX) / CELL), r = Math.floor((y - GY) / CELL); return c >= 0 && c < COLS && r >= 0 && r < ROWS ? r * COLS + c : -1; },
   update(st, dt, api) {
     st.animT -= dt; st.glow = Math.max(0, st.glow - dt * 2);
@@ -24,13 +55,18 @@ export default {
     if (st.wrong) { st.wrong.t -= dt; if (st.wrong.t <= 0) st.wrong = null; }
   },
   pointer(st, type, x, y, api) {
-    const i = this.cellAt(x, y);
+    let i = this.cellAt(x, y);
     if (type === 'down') { st.chain = i >= 0 ? [i] : []; if (i >= 0) api.sfx.tap(); return; }
     if (type === 'move') {
-      if (!st.chain.length || i < 0 || st.chain.includes(i)) { if (st.chain.length > 1 && i === st.chain[st.chain.length - 2]) st.chain.pop(); return; }
+      // Only the middle of a cell counts, so cutting a corner on a diagonal doesn't clip the
+      // cells beside it. A wrong symbol only breaks the chain when the finger is well inside it.
+      const h = this.hit(x, y);
+      if (!st.chain.length || h.i < 0 || h.d > 0.44) return;
+      if (st.chain.includes(h.i)) { if (st.chain.length > 1 && h.i === st.chain[st.chain.length - 2]) st.chain.pop(); return; }
+      i = h.i;
       const last = st.chain[st.chain.length - 1], dr = Math.abs(Math.floor(i / COLS) - Math.floor(last / COLS)), dc = Math.abs((i % COLS) - (last % COLS));
       if (dr > 1 || dc > 1) return; // must be a neighbour (diagonals allowed)
-      if (st.grid[i].t !== st.grid[st.chain[0]].t) { this.fail(st, api, i); return; }
+      if (st.grid[i].t !== st.grid[st.chain[0]].t) { if (h.d < 0.3) this.fail(st, api, i); return; }
       st.chain.push(i); api.sfx.tap();
       return;
     }
@@ -54,15 +90,17 @@ export default {
     if (ch.length >= 5) { api.float('DATA SURGE!', W / 2, GY - 10, '#ffd23f', 10); st.glow = 1; api.sfx.crit(); api.shake = 3; } else api.sfx.ok();
     st.anim = 'happy'; st.animT = 0.6;
     // gravity: remove and drop columns, refill from the top
+    const fresh = [];
     for (let c = 0; c < COLS; c++) {
       const kept = []; for (let r = ROWS - 1; r >= 0; r--) { const i = r * COLS + c; if (!ch.includes(i)) kept.push({ cell: st.grid[i], r }); }
       const drop = ROWS - kept.length;
       for (let k = 0, r = ROWS - 1; r >= 0; r--, k++) {
         const i = r * COLS + c;
         if (k < kept.length) { const { cell, r: r0 } = kept[k]; cell.y += (r - r0) * CELL; st.grid[i] = cell; }
-        else st.grid[i] = { ...this.rand(st), y: drop * CELL };
+        else { st.grid[i] = { ...this.rand(st), y: drop * CELL }; fresh.push(i); }
       }
     }
+    this.ensureMove(st, fresh);
     st.cleared += ch.length;
     if (st.cleared >= st.need * (st.puzzles + 1)) { st.puzzles++; api.add(300); api.float('PUZZLE COMPLETE +300', W / 2, GY - 22, '#7dff8a', 9); api.sfx.level(); }
   },

@@ -197,3 +197,12 @@ export const MOVES = {
 };
 
 export const getMove = (id) => MOVES[id] || MOVES.strike;
+// Attack category, as the damage formula in systems/battle.js uses it.
+export const MOVE_KIND = {
+  p: { n: 'Physical', short: 'Phys', col: '#ff8a5a', how: 'Uses Attack against the target\'s Defense.' },
+  s: { n: 'Special', short: 'Spec', col: '#c99bff', how: 'Uses Sp. Atk against the average of the target\'s Defense and Sp. Atk.' },
+  x: { n: 'Support', short: 'Support', col: '#7fd8c4', how: 'Deals no damage; boosts, heals or weakens instead.' },
+};
+export const moveKind = (m) => MOVE_KIND[m.k] || MOVE_KIND.p;
+// small coloured label for menus: <span class="mv-kind">Physical</span>
+export const kindTag = (m, short = false) => { const k = moveKind(m); return `<span class="mv-kind" style="--kc:${k.col}">${short ? k.short : k.n}</span>`; };

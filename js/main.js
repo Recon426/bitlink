@@ -28,7 +28,7 @@ import { talkInClaudeSheet } from './ui/claudelink.js';
 import { MINIGAMES, runTraining } from './training/index.js';
 import { runSelect } from './ui/select.js';
 import { initFramepad, applyFrame } from './ui/framepad.js';
-import { getMove } from './data/moves.js';
+import { getMove, kindTag, moveKind } from './data/moves.js';
 import { ELEMENTS, STATUS, effectiveness } from './data/types.js';
 
 setStageLookup((id) => getFormEntry(id)?.form.stage || 1);
@@ -290,7 +290,7 @@ function battleDock(view) {
       <button class="btn" data-a="run">${icon('run')}<span>${B.kind === 'wild' ? 'Run' : 'Forfeit'}</span></button>`;
   } else if (view === 'fight') {
     html += p.moves.map((id) => { const m = getMove(id); const can = p.sp >= m.c; const ef = m.k === 'x' ? 'neutral' : effectiveness(m.el, B.e.el);
-      return `<button class="btn" data-m="${id}" ${can ? '' : 'disabled'} aria-label="${esc(m.n)}, ${ELEMENTS[m.el].name}${ef === 'super' ? ', super effective' : ef === 'resist' ? ', not very effective' : ''}" style="border-bottom:3px solid ${ELEMENTS[m.el].color}"><i class="mv-el">${elIcon(m.el)}</i>${ef === 'super' ? '<em class="mv-eff super">SUPER</em>' : ef === 'resist' ? '<em class="mv-eff resist">WEAK</em>' : ''}<span${m.n.length > 17 ? ' class="long xl"' : m.n.length > 13 ? ' class="long"' : ''}>${esc(m.n)}</span><small>${m.k === 'x' ? 'Support' : 'Pow ' + m.p} · ${m.c ? m.c + ' SP' : 'Free'}</small></button>`; }).join('')
+      return `<button class="btn" data-m="${id}" ${can ? '' : 'disabled'} aria-label="${esc(m.n)}, ${moveKind(m).n}, ${ELEMENTS[m.el].name}${ef === 'super' ? ', super effective' : ef === 'resist' ? ', not very effective' : ''}" style="border-bottom:3px solid ${ELEMENTS[m.el].color}"><i class="mv-el">${elIcon(m.el)}</i>${ef === 'super' ? '<em class="mv-eff super">SUPER</em>' : ef === 'resist' ? '<em class="mv-eff resist">WEAK</em>' : ''}<span${m.n.length > 17 ? ' class="long xl"' : m.n.length > 13 ? ' class="long"' : ''}>${esc(m.n)}</span><small>${kindTag(m, true)}${m.k === 'x' ? '' : ' ' + m.p} · ${m.c ? m.c + ' SP' : 'Free'}</small></button>`; }).join('')
       + `<button class="btn alt" data-a="back"><span>Back</span></button>`;
   } else if (view === 'evolve') {
     html += playerEvoOptions(B, game.s).map((o) => `<button class="btn ${o.affordable ? 'hot' : ''}" data-e="${o.id}" ${o.affordable ? '' : 'disabled'}><span>${esc(game.formName(o.id))}</span><small>${o.warp ? 'Warp · ' : ''}Link ${o.cost}</small></button>`).join('')

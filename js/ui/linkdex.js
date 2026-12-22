@@ -3,6 +3,7 @@
 import { creature, families, allFormIds, isDiscovered, dexProgress, family } from '../data/creatures.js';
 import { ELEMENTS, ELEMENT_IDS, COMBAT } from '../data/types.js';
 import { STAGE_NAMES } from '../data/species.js';
+import { kindTag, MOVE_KIND } from '../data/moves.js';
 import { TRAININGS, DIFFS } from '../systems/care.js';
 import { drawFitted } from '../sprites/provider.js';
 import { sfx } from '../core/audio.js';
@@ -169,7 +170,7 @@ export function openLinkDex(game, { onClose, start } = {}) {
       + `<p class="ldx-pending">${c.element.name} attacks used by ${esc(c.name)} also get a ×${COMBAT.sameElement} same-element bonus.</p>`
       + sec('Combat specialty', `<p>${esc(c.specialty)}</p>`)
       + sec('Attribute potential', Object.entries(c.potential).map(([k, v]) => `<div class="stat"><span>${STAT_SHORT[k]}</span><div class="bar"><i style="width:${(v / max) * 100}%;background:${STAT_COL[k]}"></i></div><b>${v}</b></div>`).join(''))
-      + sec('Signature attacks', c.signature.length ? c.signature.map((m) => `<div class="ldx-move" style="--c:${ELEMENTS[m.el].color}"><b>${elIcon(m.el)}${esc(m.n)}</b><span>${m.k === 'x' ? 'Support' : `Power ${m.p}`} · ${m.c} SP · ${Math.round(m.acc * 100)}% · ${ELEMENTS[m.el].name}</span><p>${esc(m.desc)}</p></div>`).join('') : '<p>None recorded.</p>')
+      + sec('Signature attacks', c.signature.length ? c.signature.map((m) => `<div class="ldx-move" style="--c:${ELEMENTS[m.el].color}"><b>${elIcon(m.el)}${esc(m.n)}</b><span>${kindTag(m)} ${m.k === 'x' ? '' : `Power ${m.p} · `}${m.c} SP · ${Math.round(m.acc * 100)}% · ${ELEMENTS[m.el].name}</span><p>${esc(m.desc)}</p></div>`).join('') : '<p>None recorded.</p>') + (c.signature.length ? `<p class="ldx-pending"><b>Physical</b>: ${MOVE_KIND.p.how} <b>Special</b>: ${MOVE_KIND.s.how}</p>` : '')
       + sec('Evolution', `<p>${esc(req)}</p><p>Evolves from: ${link(c.prev)}</p><p>Evolves into: ${link(c.next)}</p>`);
   }
   function tPers(c, pane) {
