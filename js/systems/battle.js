@@ -7,6 +7,8 @@ import { ITEMS } from '../data/items.js';
 import { homeForm } from './care.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// Friend battles ignore mastery bonuses on both sides so neither save has an edge.
+const NO_MASTERY = { mastery: {} };
 const stageMul = (s) => (s >= 0 ? (2 + s) / 2 : 2 / (2 - s));
 
 function computeStats(perm, formId, mm = 1) {
@@ -36,6 +38,16 @@ export function startBattle(s, enemySpec, kind = 'wild') {
   const e = enemySpec;
   const enemy = makeFighter({ side: 'e', name: e.name || getFormEntry(e.formId).form.name, formId: e.formId, perm: e.perm, level: e.level, ai: e.ai ?? 0.7, evoTo: e.evoTo || null });
   return { kind, p: player, e: enemy, turn: 0, over: false, winner: null, formTurns: {}, evolved: false, items: 0, rank: e.rank || 0, boss: !!e.boss };
+}
+
+// Friend battle: my partner (p) against a friend's partner (e), built from the snapshot their game sent.
+export function startFriendBattle(s, f) {
+  const p = s.p;
+  const player = makeFighter({ side: 'p', name: p.name, formId: homeForm(s), perm: { ...p.stats }, level: p.level, link: p.link, bond: p.bond });
+  player.baseForm = homeForm(s);
+  const enemy = makeFighter({ side: 'e', name: f.name, formId: f.formId, perm: { ...f.perm }, level: f.level, ai: 0, link: f.link, bond: f.bond });
+  enemy.baseForm = f.formId;
+  return { kind: 'friend', pvp: true, p: player, e: enemy, turn: 0, over: false, winner: null, formTurns: {}, evolved: false, items: 0, rank: 0, boss: false };
 }
 
 export function effStat(f, k) {
@@ -68,7 +80,7 @@ function doMove(b, att, def, moveId, rng, ev) {
   const acc = mv.acc * clamp(1.05 - (spdRatio - 1) * 0.12, 0.8, 1);
   if (rng() > acc) { e.miss = true; ev.push(e); return; }
   let dmg = previewDamage(att, def, moveId);
-  const critCh = 0.06 + (att.side === 'p' ? att.bond / 1000 * 0.06 : 0) + clamp((1 / spdRatio - 1) * 0.05, 0, 0.06);
+  const critCh = 0.06 + (att.side === 'p' || b.pvp ? att.bond / 1000 * 0.06 : 0) + clamp((1 / spdRatio - 1) * 0.05, 0, 0.06);
   const crit = rng() < critCh;
   if (crit) dmg *= 1.5;
   if (def.guarding) dmg *= 0.5;
@@ -144,11 +156,12 @@ function eventLog(b) {
   return ev;
 }
 
-export function resolveTurn(b, s, pAct, rng = Math.random) {
+// eAct: the other side's action when a person chooses it (friend battles); otherwise the AI picks.
+export function resolveTurn(b, s, pAct, rng = Math.random, eAct = null) {
   const ev = eventLog(b);
   if (b.over) return ev;
   b.turn++;
-  const eAct = chooseAI(b, b.e, b.p, rng);
+  eAct = eAct || chooseAI(b, b.e, b.p, rng);
   const acts = [[b.p, b.e, pAct], [b.e, b.p, eAct]];
   acts.sort((x, y) => {
     const px = PRIORITY[x[2].type], py = PRIORITY[y[2].type];
@@ -162,14 +175,14 @@ export function resolveTurn(b, s, pAct, rng = Math.random) {
     if (me.status?.id === 'stun' && act.type === 'move') { ev.push({ t: 'text', who: me.side, msg: `${me.name} is stunned!` }); continue; }
     switch (act.type) {
       case 'run':
-        if (b.boss || b.kind === 'arena') { ev.push({ t: 'text', msg: 'No escape from this fight!' }); break; }
+        if (b.boss || b.kind === 'arena' || b.pvp) { ev.push({ t: 'text', msg: 'No escape from this fight!' }); break; }
         b.over = true; b.winner = 'run'; ev.push({ t: 'run' }); break;
       case 'guard':
         me.guarding = true; me.sp = Math.min(me.maxSp, me.sp + 12);
-        if (me.side === 'p') me.link = Math.min(100, me.link + 6);
+        if (me.side === 'p' || b.pvp) me.link = Math.min(100, me.link + 6);
         ev.push({ t: 'guard', who: me.side }); break;
       case 'item': {
-        const it = ITEMS[act.id]; if (!it || !s.inventory[act.id]) break;
+        const it = ITEMS[act.id]; if (b.pvp || !it || !s.inventory[act.id]) break;
         s.inventory[act.id]--; b.items++;
         const fx = it.fx, e = { t: 'item', who: me.side, item: act.id };
         if (fx.heal) { e.heal = Math.round(me.maxHp * fx.heal); me.hp = Math.min(me.maxHp, me.hp + e.heal); }
@@ -180,7 +193,16 @@ export function resolveTurn(b, s, pAct, rng = Math.random) {
         ev.push(e); break;
       }
       case 'evolve': {
-        if (me.side === 'p') {
+        if (b.pvp) {
+          // each player's game sends its own unlocked option and cost; the link energy is checked here
+          const cost = me.side === 'p' ? evoOptions(s, me.formId).find((o) => o.id === act.to)?.cost : act.cost;
+          if (cost == null || me.link < cost) { ev.push({ t: 'text', msg: 'Not enough Link energy!' }); break; }
+          me.link -= cost; if (me.side === 'p') b.evolved = true;
+          const from = me.formId; setForm(me, act.to, null);
+          me.hp = Math.min(me.maxHp, me.hp + Math.round(me.maxHp * 0.1));
+          me.status = null; me.stages = { atk: 0, def: 0, spa: 0, spd: 0 };
+          ev.push({ t: 'evolve', who: me.side, from, to: act.to, warp: !!act.warp });
+        } else if (me.side === 'p') {
           const opt = evoOptions(s, me.formId).find((o) => o.id === act.to);
           if (!opt || me.link < opt.cost) { ev.push({ t: 'text', msg: 'Not enough Link energy!' }); break; }
           me.link -= opt.cost; b.evolved = true;
@@ -197,11 +219,11 @@ export function resolveTurn(b, s, pAct, rng = Math.random) {
       }
       case 'revert': {
         if (me.formId === me.baseForm) break;
-        const from = me.formId; setForm(me, me.baseForm, s);
+        const from = me.formId; setForm(me, me.baseForm, b.pvp || me.side !== 'p' ? null : s);
         ev.push({ t: 'revert', who: me.side, from, to: me.baseForm }); break;
       }
       default:
-        doMove(b, me, foe, act.id, rng, ev);
+        doMove(b, me, foe, me.moves.includes(act.id) ? act.id : 'strike', rng, ev);
         if (foe.hp <= 0) { b.over = true; b.winner = me.side; ev.push({ t: 'faint', who: foe.side }); }
     }
   }
@@ -223,17 +245,20 @@ function endOfTurn(b, s, ev) {
       if (--f.status.turns <= 0) { ev.push({ t: 'cure', who: f.side, st: id }); f.status = null; }
     }
   }
-  const p = b.p;
-  b.formTurns[p.formId] = (b.formTurns[p.formId] || 0) + 1;
-  if (p.formId !== p.baseForm) {
-    const d = drainPerTurn(s, p.formId);
-    p.link = Math.max(0, p.link - d);
-    if (p.link <= 0) {
-      const from = p.formId; setForm(p, p.baseForm, s);
-      ev.push({ t: 'revert', who: 'p', from, to: p.baseForm, forced: true });
+  b.formTurns[b.p.formId] = (b.formTurns[b.p.formId] || 0) + 1;
+  // evolved forms drain Link energy each turn (both partners in a friend battle)
+  for (const p of b.pvp ? [b.p, b.e] : [b.p]) {
+    const ms = b.pvp ? NO_MASTERY : s;
+    if (p.formId !== p.baseForm) {
+      const d = drainPerTurn(ms, p.formId);
+      p.link = Math.max(0, p.link - d);
+      if (p.link <= 0) {
+        const from = p.formId; setForm(p, p.baseForm, b.pvp ? null : s);
+        ev.push({ t: 'revert', who: p.side, from, to: p.baseForm, forced: true });
+      }
+    } else {
+      p.link = Math.min(100, p.link + 3);
     }
-  } else {
-    p.link = Math.min(100, p.link + 3);
   }
 }
 

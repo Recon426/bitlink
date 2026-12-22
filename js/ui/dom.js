@@ -5,6 +5,7 @@ export function openSheet(title, html, bind, closeCb) {
   const sh = document.getElementById('sheet');
   document.getElementById('sheet-title').textContent = title;
   const body = document.getElementById('sheet-body');
+  body.onclick = null; // a new sheet never inherits the previous sheet's tap handler
   body.innerHTML = html; body.scrollTop = 0;
   sh.classList.add('open'); sh.setAttribute('aria-hidden', 'false');
   onClose = closeCb || null;

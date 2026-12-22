@@ -1,5 +1,5 @@
 // Offline support: cache the app shell, serve cache-first, refresh in background.
-const VERSION = 'bitlink-share-v14';
+const VERSION = 'bitlink-share-v15';
 const SHELL = [
   './',
   './css/style.css',
@@ -30,6 +30,9 @@ const SHELL = [
   './js/data/glitches.js',
   './js/sprites/glitch.js',
   './js/ui/net.js',
+  './js/ui/friends.js',
+  './js/core/link.js',
+  './js/lib/peerjs.min.js',
   './js/scenes/world.js',
   './js/sprites/generator.js',
   './js/sprites/importer.js',

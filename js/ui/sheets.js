@@ -17,6 +17,7 @@ import { ARENA } from '../systems/encounters.js';
 import { packsSheet } from './packs.js';
 import { FRAMES } from '../data/frames.js';
 import { openLinkDex } from './linkdex.js';
+import { friendsSheet } from './friends.js';
 
 const ITEM_ICON = { meat: 'feed', berry: 'heart', feast: 'star', tonic: 'bolt', disk: 'guard', sp_drink: 'bolt', link_chip: 'link', cleanse: 'smile', cookie: 'feed', firewall: 'guard', overclock: 'evo', restore_point: 'heart', exp_shard: 'star', turbo_patch: 'bolt' };
 const tag = (txt, col) => `<span class="tag" style="background:${col}">${esc(txt)}</span>`;
@@ -198,11 +199,12 @@ export function resultSheet(game, b, res, line, done) {
     <div class="row" style="gap:12px"><span data-portrait="${homeForm(s)}" data-size="80"></span><p style="margin:0">“${esc(line)}”</p></div>
     <div class="grid2" style="margin:12px 0">
       <div class="tile"><div class="ic">${icon('star', 'var(--acc)')}</div><div><b>+${res.xp} XP</b><span>Level ${s.p.level}${res.bossXp ? ` · boss bonus +${res.bossXp}` : ''}${res.turbo !== undefined ? ` · Turbo ×2 (${res.turbo} left)` : ''}</span></div></div>
-      <div class="tile"><div class="ic">${icon('shop', 'var(--acc)')}</div><div><b>+${res.bits} bits</b><span>${s.bits} total</span></div></div>
+      ${res.friend ? `<div class="tile"><div class="ic">${icon('heart', 'var(--acc)')}</div><div><b>Friendly battle</b><span>vs ${esc(res.friend)} · bond up</span></div></div>`
+        : `<div class="tile"><div class="ic">${icon('shop', 'var(--acc)')}</div><div><b>+${res.bits} bits</b><span>${s.bits} total</span></div></div>`}
     </div>
     ${res.arena ? `<p>Arena rank ${res.arena} cleared! Bonus bits awarded.</p>` : ''}
     ${res.mastery.map((f) => `<p>Mastery up: ${esc(game.formName(f))} is now level ${masteryLevel(s, f)}.</p>`).join('')}
-    ${!res.win ? '<p>No penalty. Train a little and try again — Guard to build Link energy for an evolution.</p>' : ''}
+    ${!res.win && !res.friend ? '<p>No penalty. Train a little and try again — Guard to build Link energy for an evolution.</p>' : ''}
     <button class="cta" data-a="ok">Continue</button>`, (body) => {
     putPortraits(body);
     body.querySelector('[data-a=ok]').onclick = () => closeSheet();
@@ -210,10 +212,10 @@ export function resultSheet(game, b, res, line, done) {
 }
 
 export function menuSheet(game) {
-  const T = [['status', 'Partner', 'smile'], ['form', 'Evolve', 'evo'], ['tree', 'Evolution tree', 'evo'], ['dex', 'LinkDex', 'book'], ['elements', 'Element chart', 'el_zap'], ['shop', 'Shop', 'shop'], ['habitat', 'Habitats', 'home'], ['shell', 'Device shells', 'star'], ['frame', 'Device frames', 'sprite'], ['ach', 'Achievements', 'trophy'], ['packs', 'Sprite packs', 'sprite'], ['settings', 'Settings & backup', 'gear']];
+  const T = [['friends', 'Play with friends', 'heart'], ['status', 'Partner', 'smile'], ['form', 'Evolve', 'evo'], ['tree', 'Evolution tree', 'evo'], ['dex', 'LinkDex', 'book'], ['elements', 'Element chart', 'el_zap'], ['shop', 'Shop', 'shop'], ['habitat', 'Habitats', 'home'], ['shell', 'Device shells', 'star'], ['frame', 'Device frames', 'sprite'], ['ach', 'Achievements', 'trophy'], ['packs', 'Sprite packs', 'sprite'], ['settings', 'Settings & backup', 'gear']];
   openSheet('Menu', `<div class="grid2">${T.map(([k, n, ic]) => `<button class="tile" data-k="${k}"><div class="ic">${icon(ic, 'var(--acc)')}</div><div><b>${n}</b></div></button>`).join('')}</div>`, (b) => b.onclick = (e) => {
     const k = e.target.closest('[data-k]')?.dataset.k; if (!k) return; sfx.tap();
-    ({ status: statusSheet, form: formSheet, tree: treeSheet, dex: (g) => { closeSheet(); openLinkDex(g); }, elements: elementSheet, shop: shopSheet, habitat: habitatSheet, shell: shellSheet, frame: frameSheet, ach: achSheet, packs: packsSheet, settings: settingsSheet })[k](game);
+    ({ friends: friendsSheet, status: statusSheet, form: formSheet, tree: treeSheet, dex: (g) => { closeSheet(); openLinkDex(g); }, elements: elementSheet, shop: shopSheet, habitat: habitatSheet, shell: shellSheet, frame: frameSheet, ach: achSheet, packs: packsSheet, settings: settingsSheet })[k](game);
   });
 }
 

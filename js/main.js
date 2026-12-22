@@ -217,11 +217,11 @@ let battleOpts = {};
 function beginBattle(kind, foeSpec = null, opts = {}) {
   const s = game.s;
   if (s.p.sleeping) { toast('Your partner is asleep.'); return; }
-  const foe = foeSpec || (kind === 'arena' ? arenaOpponent(s.arena) : wildEncounter(s));
+  const foe = opts.pvp ? { formId: opts.pvp.B.e.formId } : foeSpec || (kind === 'arena' ? arenaOpponent(s.arena) : wildEncounter(s));
   if (!foe) { toast('You have cleared every arena rank!'); return; }
   closeSheet();
   battleOpts = opts;
-  B = startBattle(s, foe, kind); Music.play('battle');
+  B = opts.pvp ? opts.pvp.B : startBattle(s, foe, kind); Music.play('battle'); pvpPending = null;
   playCry(foe.formId, { delay: 0.5 }); playCry(B.p.formId, { delay: 1.6 });
   s.seen[foe.formId] = true; if (!foe.glitch) discover(s, foe.formId, 'battle');
   scene = new BattleScene(game, B, opts.theme || (kind === 'arena' ? 'arena' : s.habitat));
@@ -240,7 +240,7 @@ const hud = {
     for (const side of ['e', 'p']) {
       const f = hud.view?.[side] || B[side], h = document.querySelector('.hud.' + side); if (!h) continue;
       const st = f.status ? `<span class="st" style="background:${STATUS[f.status.id].color}">${STATUS[f.status.id].name}</span>` : '';
-      h.querySelector('.nm').innerHTML = `<b><i class="hud-el" title="${ELEMENTS[B[side].el]?.name || ''}">${elIcon(B[side].el)}</i>${esc(side === 'p' ? f.name : game.formName(f.formId))}${st}</b><span>${side === 'p' ? esc(game.formName(f.formId)) + ' · ' : ''}Lv ${f.level}</span>`;
+      h.querySelector('.nm').innerHTML = `<b><i class="hud-el" title="${ELEMENTS[B[side].el]?.name || ''}">${elIcon(B[side].el)}</i>${esc(side === 'p' || B.pvp ? f.name : game.formName(f.formId))}${st}</b><span>${side === 'p' ? esc(game.formName(f.formId)) + ' · ' : ''}Lv ${f.level}</span>`;
       const hpPct = (f.hp / f.maxHp) * 100;
       h.querySelector('.hp i').style.width = hpPct + '%';
       h.querySelector('.hp i').style.background = hpPct > 50 ? 'var(--hp)' : hpPct > 20 ? 'var(--en)' : '#ff5a5a';
@@ -271,7 +271,7 @@ function battleDock(view) {
       <button class="btn" data-a="guard">${icon('guard')}<span>Guard</span><small>+SP +Link</small></button>
       ${transformed ? `<button class="btn alt" data-a="revert">${icon('evo')}<span>Revert</span></button>`
         : `<button class="btn${evo.some((o) => o.affordable) ? ' hot' : ''}" data-a="evolve" ${evo.length ? '' : 'disabled'}>${icon('evo')}<span>Evolve</span><small>${evo.length ? 'Link ' + Math.min(...evo.map((o) => o.cost)) : 'Locked'}</small></button>`}
-      <button class="btn" data-a="items">${icon('bag')}<span>Items</span></button>
+      <button class="btn" data-a="items" ${B.pvp ? 'disabled' : ''}>${icon('bag')}<span>Items</span>${B.pvp ? '<small>Off vs friends</small>' : ''}</button>
       ${transformed && evo.length ? `<button class="btn hot" data-a="evolve">${icon('evo')}<span>Evolve</span><small>Link ${Math.min(...evo.map((o) => o.cost))}</small></button>` : ''}
       <button class="btn" data-a="run">${icon('run')}<span>${B.kind === 'wild' ? 'Run' : 'Forfeit'}</span></button>`;
   } else if (view === 'fight') {
@@ -288,7 +288,7 @@ function battleDock(view) {
   }
   d.innerHTML = html; d.querySelector('.msg').textContent = msg;
   d.onclick = (e) => {
-    if (busy) return;
+    if (busy) { if (e.target.closest('[data-a=pvpquit]') && B?.pvp) { sfx.tap(); battleOpts.pvp.forfeit(); battleOpts.pvp.quit(); } return; }
     const b = e.target.closest('button'); if (!b || b.disabled) return; sfx.tap();
     if (b.dataset.m) return turn({ type: 'move', id: b.dataset.m });
     if (b.dataset.e) return turn({ type: 'evolve', to: b.dataset.e });
@@ -298,23 +298,46 @@ function battleDock(view) {
     if (a === 'back') return battleDock('main');
     if (a === 'guard') return turn({ type: 'guard' });
     if (a === 'revert') return turn({ type: 'revert' });
-    if (a === 'run') { if (B.kind === 'wild') return turn({ type: 'run' }); B.over = true; B.winner = 'e'; return endBattle(); }
+    if (a === 'run') { if (B.kind === 'wild') return turn({ type: 'run' }); if (B.pvp) battleOpts.pvp.forfeit(); B.over = true; B.winner = 'e'; return endBattle(); }
   };
 }
 
 async function turn(act) {
   busy = true;
   $('dock').querySelectorAll('button').forEach((b) => (b.disabled = true));
-  const ev = resolveTurn(B, game.s, act);
+  let ev;
+  if (B.pvp) {
+    hud.msg(`Waiting for ${battleOpts.pvp.friendName}…`);
+    $('dock').insertAdjacentHTML('beforeend', `<button class="btn alt" data-a="pvpquit">${icon('run')}<span>Forfeit</span></button>`);
+    ev = await battleOpts.pvp.turn(act);
+    $('dock').querySelector('[data-a=pvpquit]')?.remove();
+    if (!Array.isArray(ev)) { busy = false; return finishPvp(ev.lost ? 'lost' : ev.quit ? 'quit' : 'forfeit'); }
+    hud.msg('');
+  } else ev = resolveTurn(B, game.s, act);
   await scene.play(ev, hud);
   hud.view = null; hud.update();
   busy = false;
+  if (pvpPending) return finishPvp(pvpPending);
   if (B.over) return endBattle();
   battleDock('main');
 }
 
+// Friend battle ended from the other phone: they forfeited, or the connection dropped.
+let pvpPending = null;
+game.pvpInterrupt = (kind) => { if (!B?.pvp || B.ended) return; if (busy) { pvpPending = kind; return; } finishPvp(kind); };
+function finishPvp(kind) {
+  if (!B?.pvp || B.ended) return;
+  pvpPending = null; B.over = true;
+  if (kind === 'lost') { B.winner = 'run'; toast(`Lost the connection to ${battleOpts.pvp.friendName}. The battle was called off.`); }
+  else if (kind === 'quit') B.winner = 'e';
+  else { B.winner = 'p'; toast(`${battleOpts.pvp.friendName} forfeited!`); }
+  endBattle();
+}
+
 async function endBattle() {
   const s = game.s, b = B;
+  if (b.ended) return; b.ended = true;
+  const pv = b.pvp ? battleOpts.pvp : null;
   busy = true;
   // anime-style: the partner returns to its base form after the fight
   if (b.p.formId !== b.p.baseForm && b.winner === 'p') {
@@ -322,16 +345,16 @@ async function endBattle() {
     await scene.playRevert({ who: 'p', from, to: b.p.baseForm }, hud);
   }
   Music.stop();
-  const res = settleBattle(s, b);
+  const res = pv ? pv.settle(s, b) : settleBattle(s, b);
   if (res.win) { sfx.win(); scene.setAnim('p', 'happy'); } else if (b.winner !== 'run') { sfx.lose(); }
   game.companion.remember(res.win ? 'won' : 'lost', b.e.formId);
   checkAchievements(); save(s);
   busy = false;
   const back = battleOpts.onEnd ? () => { B = null; scene = null; document.body.classList.remove('in-battle'); const f = battleOpts.onEnd; battleOpts = {}; f(res, b); } : goHome;
-  if (b.winner === 'run') return back();
+  if (b.winner === 'run') { back(); pv?.done(); return; }
   const line = await game.companion.say(res.win ? 'win' : 'lose');
   Sheets.resultSheet(game, b, res, line, () => {
-    back();
+    back(); pv?.done();
     if (res.ups.length) handleLevelUps(res.ups);
     if (res.unlocked.length) setTimeout(() => announceUnlocks(res.unlocked), 900);
   });
