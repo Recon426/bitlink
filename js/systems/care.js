@@ -11,6 +11,13 @@ export function energyTrait(s) { const e = getSpecies(s.p.species)?.energy; retu
 
 // The form the partner stays in at home (and starts battles in). Any unlocked form of its line.
 export function homeForm(s) { const f = s.p.form; return f && f !== s.p.species && s.unlocked?.includes(f) && getFormEntry(f) ? f : s.p.species; }
+// A partner without a nickname is called by its current form (Zip, then Amp, Vector, Nexus...).
+export const lineNames = (speciesId) => { const sp = getSpecies(speciesId); return sp ? [sp.name, ...sp.forms.map((f) => f.name)] : []; };
+export function syncName(s, nameOf = (id) => getFormEntry(id)?.form.name) {
+  if (!s?.p) return;
+  if (s.p.nick === undefined) s.p.nick = !lineNames(s.p.species).includes(s.p.name); // older saves
+  if (!s.p.nick) { const n = nameOf(homeForm(s)); if (n) s.p.name = n; }
+}
 export const homeStage = (s) => getFormEntry(homeForm(s))?.form.stage || 1;
 // Higher forms recover energy more slowly (approved rates).
 export const STAGE_REGEN = { 1: 1, 2: 0.75, 3: 0.55, 4: 0.4 };

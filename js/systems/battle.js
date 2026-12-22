@@ -22,6 +22,7 @@ function makeFighter({ side, name, formId, perm, level, ai = 0.7, link = 0, evoT
   const stats = computeStats(perm, formId);
   return {
     side, name, level, perm, bond,
+    autoName: name === form.name, // no nickname: the shown name follows the current form
     baseForm: species.id === formId ? formId : formId, // enemies keep their form
     formId, speciesId: species.id, el: species.el,
     stats, maxHp: stats.hp, hp: stats.hp,
@@ -121,6 +122,7 @@ function applyFx(fx, att, def, rng, e, support) {
 function setForm(f, formId, s, keepRatio = true) {
   const ratio = f.hp / f.maxHp;
   f.formId = formId;
+  if (f.autoName) f.name = getFormEntry(formId).form.name;
   const mm = s ? masteryMult(s, formId) : 1;
   f.stats = computeStats(f.perm, formId, mm);
   f.maxHp = f.stats.hp;

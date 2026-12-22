@@ -250,7 +250,7 @@ export class BattleScene {
     this.setAnim(side, 'happy');
     hud.update(); await sleep(1500);
     this.setAnim(side, 'idle'); f.aura = side === 'e' ? 0 : 0.35;
-    hud.msg(`${this.b[side].name} became ${name}!`); await sleep(400);
+    hud.msg(`${this.b[side].autoName ? this.g.formName(e.from) : this.b[side].name} became ${name}!`); await sleep(400);
   }
   async playRevert(e, hud) {
     const side = e.who, f = this.fx[side];
@@ -258,7 +258,8 @@ export class BattleScene {
     for (let i = 0; i < 6; i++) { f.tint = '#ffffff'; f.tintAmt = 0.4 + i * 0.1; await sleep(70); f.tint = null; await sleep(50); }
     f.form = null; f.aura = 0; this.parts.burst('spark', this.center(side).x, this.center(side).y, 14, { col: '#9aa6bd', speed: 30 });
     hud.update();
-    hud.msg(e.forced ? `${this.b[side].name} ran out of Link energy and reverted!` : `${this.b[side].name} reverted to ${this.g.formName(e.to)}.`);
+    const who = this.b[side].autoName ? this.g.formName(e.from) : this.b[side].name;
+    hud.msg(e.forced ? `${who} ran out of Link energy and reverted!` : `${who} reverted to ${this.g.formName(e.to)}.`);
     if (e.forced) this.setAnim(side, 'tired');
     await sleep(900); this.setAnim(side, 'idle');
   }

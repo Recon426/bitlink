@@ -4,7 +4,7 @@ import { icon, elIcon } from './icons.js';
 import { portrait } from '../sprites/provider.js';
 import { ITEMS, SHOP, HABITATS, SHELLS, ACHIEVEMENTS } from '../data/items.js';
 import { SPECIES, getSpecies, getFormEntry, STAGE_NAMES, formMoves } from '../data/species.js';
-import { TRAININGS, TRAIN_COST, DIFFS, homeForm, STAGE_REGEN, bondXpBonus } from '../systems/care.js';
+import { TRAININGS, TRAIN_COST, DIFFS, homeForm, STAGE_REGEN, bondXpBonus, syncName, lineNames } from '../systems/care.js';
 import { playEvoCutscene } from './evoscene.js';
 import { playCry } from '../core/cry.js';
 import { requirements, masteryLevel, MASTERY_STEPS, STAT_LABEL, evoCost, drainPerTurn } from '../systems/evolution.js';
@@ -128,8 +128,13 @@ export function statusSheet(game) {
 }
 
 function renameSheet(game) {
-  openSheet('Rename', `<input id="nm" type="text" maxlength="14" value="${esc(game.s.p.name)}" aria-label="Name"><div style="height:10px"></div><button class="cta" data-a="ok">Save</button>`, (b) => {
-    b.querySelector('[data-a=ok]').onclick = () => { const v = b.querySelector('#nm').value.trim(); if (v) { game.s.p.name = v; game.persist(); } closeSheet(); };
+  const s = game.s, formNm = game.formName(homeForm(s));
+  openSheet('Rename', `<p>Give your partner a nickname. Leave it blank to use the name of their current form (${esc(formNm)}).</p><input id="nm" type="text" maxlength="14" value="${s.p.nick ? esc(s.p.name) : ''}" placeholder="${esc(formNm)}" aria-label="Nickname"><div style="height:10px"></div><button class="cta" data-a="ok">Save</button>`, (b) => {
+    b.querySelector('[data-a=ok]').onclick = () => {
+      const v = b.querySelector('#nm').value.trim();
+      s.p.nick = !!v && !lineNames(s.p.species).includes(v); // typing a form name of its own line counts as no nickname
+      if (s.p.nick) s.p.name = v; syncName(s, game.formName); game.persist(); closeSheet();
+    };
   });
 }
 
@@ -178,11 +183,12 @@ export async function changeForm(game, to) {
   if (game.mode !== 'home' || game.locked) { toast('Change form from the home screen.'); return; }
   closeSheet();
   const up = getFormEntry(to).form.stage > getFormEntry(from).form.stage;
-  s.p.form = to === s.p.species ? null : to; save(s);
-  if (up) { game.locked = true; try { await playEvoCutscene(game, { from, to, name: s.p.name }); } finally { game.locked = false; } }
+  const was = s.p.name;
+  s.p.form = to === s.p.species ? null : to; syncName(s, game.formName); save(s);
+  if (up) { game.locked = true; try { await playEvoCutscene(game, { from, to, name: was }); } finally { game.locked = false; } }
   game.persist();
   game.habitat?.celebrate();
-  toast(up ? `${s.p.name} evolved into ${game.formName(to)}! Energy now recovers at ${Math.round((STAGE_REGEN[getFormEntry(to).form.stage] || 1) * 100)}% speed.` : `${s.p.name} changed back to ${game.formName(to)}.`);
+  toast(up ? `${was} evolved into ${game.formName(to)}! Energy now recovers at ${Math.round((STAGE_REGEN[getFormEntry(to).form.stage] || 1) * 100)}% speed.` : `${was} changed back to ${game.formName(to)}.`);
 }
 
 export function unlockSheet(game, ids) {

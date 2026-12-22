@@ -17,7 +17,7 @@ import { openTalk } from './companion/chat.js';
 import { discover } from './data/creatures.js';
 import { switchPartner, neighbour, teamSize } from './systems/team.js';
 import { playCry } from './core/cry.js';
-import { homeForm } from './systems/care.js';
+import { homeForm, syncName } from './systems/care.js';
 import { addFact } from './companion/memory.js';
 import { initPacks, initBuiltin, packName } from './sprites/provider.js';
 import { icon, elIcon } from './ui/icons.js';
@@ -58,6 +58,7 @@ function buildMeters() {
 }
 function refresh() {
   const s = game.s; if (!s) return;
+  syncName(s, game.formName);
   const p = s.p;
   $('pname').textContent = p.name;
   $('plv').textContent = `Lv ${p.level}${TEST_MODE ? ' · TEST' : ''}`;
@@ -234,6 +235,7 @@ function beginBattle(kind, foeSpec = null, opts = {}) {
   if (!foe) { toast('You have cleared every arena rank!'); return; }
   closeSheet();
   battleOpts = opts;
+  syncName(s, game.formName);
   B = opts.pvp ? opts.pvp.B : startBattle(s, foe, kind); Music.play('battle'); pvpPending = null;
   playCry(foe.formId, { delay: 0.5 }); playCry(B.p.formId, { delay: 1.6 });
   s.seen[foe.formId] = true; if (!foe.glitch) discover(s, foe.formId, 'battle');
@@ -253,7 +255,7 @@ const hud = {
     for (const side of B.a ? ['e', 'p', 'a'] : ['e', 'p']) {
       const f = hud.view?.[side] || B[side], h = document.querySelector('.hud.' + side); if (!h) continue;
       const st = f.status ? `<span class="st" style="background:${STATUS[f.status.id].color}">${STATUS[f.status.id].name}</span>` : '';
-      h.querySelector('.nm').innerHTML = `<b><i class="hud-el" title="${ELEMENTS[B[side].el]?.name || ''}">${elIcon(B[side].el)}</i>${esc(side !== 'e' || B.pvp ? f.name : game.formName(f.formId))}${st}</b><span>${side === 'p' ? esc(game.formName(f.formId)) + ' · ' : ''}Lv ${f.level}</span>`;
+      h.querySelector('.nm').innerHTML = `<b><i class="hud-el" title="${ELEMENTS[B[side].el]?.name || ''}">${elIcon(B[side].el)}</i>${esc(side !== 'e' || B.pvp ? f.name : game.formName(f.formId))}${st}</b><span>${side === 'p' && f.name !== game.formName(f.formId) ? esc(game.formName(f.formId)) + ' · ' : ''}Lv ${f.level}</span>`;
       const hpPct = (f.hp / f.maxHp) * 100;
       h.querySelector('.hp i').style.width = hpPct + '%';
       h.querySelector('.hp i').style.background = hpPct > 50 ? 'var(--hp)' : hpPct > 20 ? 'var(--en)' : '#ff5a5a';
@@ -362,7 +364,9 @@ async function endBattle() {
   }
   Music.stop();
   const res = pv ? pv.settle(s, b) : settleBattle(s, b);
-  if (res.win) { sfx.win(); if (b.p.hp > 0) scene.setAnim('p', 'happy'); if (b.a?.hp > 0) scene.setAnim('a', 'happy'); } else if (b.winner !== 'run') { sfx.lose(); }
+  // victory / defeat music plays on the results screen (its opening fanfare replaces the old jingle)
+  if (b.winner !== 'run') Music.play(res.win ? 'victory' : 'defeat');
+  if (res.win) { if (b.p.hp > 0) scene.setAnim('p', 'happy'); if (b.a?.hp > 0) scene.setAnim('a', 'happy'); } 
   game.companion.remember(res.win ? 'won' : 'lost', b.e.formId);
   checkAchievements(); save(s);
   busy = false;
@@ -415,6 +419,7 @@ async function boot() {
     if (localStorage.getItem('bitlink.test.pick')) { localStorage.removeItem('bitlink.test.pick'); $('boot').classList.add('gone'); pick = await runSelect(game); }
     const sp = getSpecies(pick.speciesId);
     s = maxSave(sp.id, pick.name || sp.name, sp.base, sp.forms.map((f) => f.id), { items: Object.keys(ITEMS).filter((k) => !ITEMS[k].infinite), habitats: Object.keys(HABITATS), shells: Object.keys(SHELLS), energyMax: sp.energy?.max });
+    s.p.nick = !!pick.name && pick.name !== sp.name;
     save(s);
   }
   $('boot').classList.add('gone');
@@ -422,6 +427,7 @@ async function boot() {
   if (!s) {
     const { speciesId, name } = await runSelect(game);
     s = newSave(speciesId, name, getSpecies(speciesId).base);
+    s.p.nick = name !== getSpecies(speciesId).name; // kept the species name = no nickname, so it follows its forms
     save(s);
   }
   startGame(s, true);
