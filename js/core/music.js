@@ -34,23 +34,42 @@ const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8,
 const midi = (n) => { const m = n.match(/^([A-G]#?)(\d)$/); return m ? NOTE[m[1]] + (+m[2] + 1) * 12 : null; };
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-// Tracks the player supplied as audio files (looped). Synth version is the fallback.
-// The battle song has a 16-bit console version (the same recording run through SNES-style sound) and the original.
-const FILES = { battle: 'assets/music/battle16.mp3' };
+// The player's battle song, played through WebAudio (like the sound effects), so it starts in every
+// battle on iPhone too, including adventure battles that begin without a tap. Synth version is the fallback.
+// It has a 16-bit console version (the same recording through SNES-style sound) and the original.
 const FILE_SETS = { retro: 'assets/music/battle16.mp3', original: 'assets/music/battle.mp3' };
+const FILES = { battle: FILE_SETS.retro };
+const FILE_VOL = 0.3;
+let fileFailed = {}, fsrc = null, fgain = null, fileTok = 0;
+const bufs = {}, loading = {};
 export function setRetro(v) {
   const f = v ? FILE_SETS.retro : FILE_SETS.original; if (FILES.battle === f) return;
   FILES.battle = f; fileFailed = {};
-  if (cur === 'battle' && el && !el.paused) { el.src = f; el.play().catch(() => {}); }
+  const { ctx } = getAudio(); if (ctx) loadFile(f, ctx).catch(() => {});
+  if (cur === 'battle' && fsrc) { cur = null; start('battle'); }
 }
-const FILE_VOL = 0.3;
-let el = null, elSrc = null, elGain = null, fileFailed = {};
+function loadFile(url, ctx) {
+  if (bufs[url]) return Promise.resolve(bufs[url]);
+  if (!loading[url]) loading[url] = fetch(url).then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+    .then((a) => new Promise((res, rej) => ctx.decodeAudioData(a, res, rej)))
+    .then((b) => (bufs[url] = toMono(ctx, b)))
+    .catch((e) => { delete loading[url]; throw e; });
+  return loading[url];
+}
+function toMono(ctx, b) { // half the memory on the phone
+  if (b.numberOfChannels < 2) return b;
+  const m = ctx.createBuffer(1, b.length, b.sampleRate), d = m.getChannelData(0), l = b.getChannelData(0), r = b.getChannelData(1);
+  for (let i = 0; i < d.length; i++) d[i] = (l[i] + r[i]) * 0.5;
+  return m;
+}
+// fetch and decode the song as soon as sound is unlocked, so the first battle starts with it
+onAudioUnlock(() => { const { ctx } = getAudio(); if (ctx) loadFile(FILES.battle, ctx).catch(() => {}); });
 
 let on = true, want = null, cur = null, gain = null, timer = 0, step = 0, nextT = 0, noise = null;
 export function setMusic(v) { on = v; if (!on) stop(); else if (want) play(want); }
 export function play(name) {
-  // a looping song file keeps going through the evolution scene
-  if (name === 'evo' && cur === 'battle' && el && !el.paused) return;
+  // the battle song keeps going through the evolution scene
+  if (name === 'evo' && cur === 'battle' && fsrc) return;
   want = name;
   if (!on) return;
   onAudioUnlock(() => start(want));
@@ -58,51 +77,28 @@ export function play(name) {
 export function stop() { stopFile(); clearInterval(timer); timer = 0; cur = null; if (gain) { const { ctx } = getAudio(); gain.gain.setTargetAtTime(0, ctx.currentTime, 0.08); const g = gain; setTimeout(() => g.disconnect(), 600); gain = null; } }
 export function pause(p) {
   const { ctx } = getAudio(); if (!ctx) return;
-  if (p) { ctx.suspend?.(); el?.pause(); } else { ctx.resume?.(); if (el && cur && FILES[cur]) el.play().catch(() => {}); }
+  if (p) ctx.suspend?.(); else ctx.resume?.();
 }
 function stopFile() {
-  if (!el || el.paused) return;
-  const { ctx } = getAudio(), e = el;
-  elGain.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
-  setTimeout(() => { if (cur && FILES[cur]) return; e.pause(); }, 500);
-}
-function makeEl(ctx, out) {
-  el = new Audio(); el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
-  try { elSrc = ctx.createMediaElementSource(el); elGain = ctx.createGain(); elGain.gain.value = 0; elSrc.connect(elGain).connect(out || ctx.destination); }
-  catch { elGain = null; }
-  el.addEventListener('error', () => { if (!el.getAttribute('src')) return; fileFailed[cur] = true; if (cur) { const c = cur; cur = null; start(c); } });
-}
-// iPhones only let a sound file start inside a tap. Adventure battles begin when you walk into an
-// enemy, not on a tap, so the song element is started (silently) during the first tap and reused.
-let primed = false;
-export function primeMusic() {
-  if (primed) return; const { ctx, out } = getAudio(); if (!ctx) return;
-  primed = true;
-  if (!el) makeEl(ctx, out);
-  if (!el.getAttribute('src')) el.src = FILES.battle;
-  if (el.paused) { const was = el.muted; el.muted = true; el.play().then(() => { if (!(cur && FILES[cur])) el.pause(); el.muted = was; }).catch(() => { el.muted = was; primed = false; }); }
-}
-onAudioUnlock(primeMusic);
-if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => primeMusic(), true);
-let retryArmed = false;
-function retryOnTap(name) { // if the phone still refused, start the song on the next tap instead of giving up
-  if (retryArmed) return; retryArmed = true;
-  const go = () => { retryArmed = false; window.removeEventListener('pointerdown', go, true); if (cur === name && el && el.paused) el.play().catch(() => {}); };
-  window.addEventListener('pointerdown', go, true);
+  fileTok++;
+  if (!fsrc) return;
+  const { ctx } = getAudio(), s = fsrc, g = fgain; fsrc = null; fgain = null;
+  g.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+  setTimeout(() => { try { s.stop(); } catch {} s.disconnect(); g.disconnect(); }, 600);
 }
 function startFile(name, ctx, out) {
-  if (!el) makeEl(ctx, out);
-  if (!el.src.endsWith(FILES[name])) el.src = FILES[name];
-  el.currentTime = 0;
-  if (elGain) { elGain.gain.cancelScheduledValues(ctx.currentTime); elGain.gain.setValueAtTime(0, ctx.currentTime); elGain.gain.setTargetAtTime(FILE_VOL, ctx.currentTime, 0.25); }
-  else el.volume = 0.6;
-  el.muted = false;
-  el.play().catch((err) => { if (err && err.name === 'NotAllowedError') { retryOnTap(name); return; } fileFailed[name] = true; if (cur === name) { cur = null; start(name); } });
+  const tok = ++fileTok;
+  loadFile(FILES[name], ctx).then((b) => {
+    if (tok !== fileTok || cur !== name) return;
+    fgain = ctx.createGain(); fgain.gain.setValueAtTime(0, ctx.currentTime); fgain.gain.setTargetAtTime(FILE_VOL, ctx.currentTime, 0.25);
+    fgain.connect(out || ctx.destination);
+    fsrc = ctx.createBufferSource(); fsrc.buffer = b; fsrc.loop = true; fsrc.connect(fgain); fsrc.start();
+  }).catch(() => { if (tok !== fileTok || cur !== name) return; fileFailed[name] = true; cur = null; start(name); });
 }
 
 function start(name) {
   const { ctx, out } = getAudio(); if (!ctx || !on || !TRACKS[name]) return;
-  if (cur === name && (timer || (el && !el.paused))) return;
+  if (cur === name && (timer || fsrc || (FILES[name] && !fileFailed[name]))) return;
   stop();
   if (FILES[name] && !fileFailed[name]) { cur = name; startFile(name, ctx, out); return; }
   cur = name; gain = ctx.createGain(); gain.gain.value = 0; gain.gain.setTargetAtTime(0.32, ctx.currentTime, 0.3); gain.connect(out || ctx.destination);
