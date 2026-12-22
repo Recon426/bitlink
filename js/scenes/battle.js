@@ -136,10 +136,10 @@ export class BattleScene {
     }
     const look = moveLook(e.move, mv);
     if (mv.k === 'p') {
-      shot(this, { ...look, shot: 'dash' }, att, def, 200);
+      shot(this, { ...look, shot: 'dash' }, att, def, 200); sfx.cast(mv.el, mv.p / 100, true);
       for (let i = 0; i <= 6; i++) { this.fx[att].dx = dir * i * 7; this.fx[att].dy = -dir * i * 3.5; await sleep(18); }
     } else {
-      sfx.zap(mv.el);
+      sfx.cast(mv.el, mv.p / 100);
       if (look.shot === 'dash' || look.shot === 'none') this.proj.push({ from: att, to: def, t: 0, dur: 0.35, col, size: 2 + Math.min(3, Math.floor(mv.p / 30)) });
       else shot(this, look, att, def, 350);
       await sleep(360);
@@ -147,7 +147,7 @@ export class BattleScene {
     const c = this.center(def);
     if (e.miss) { floatText('Miss', c.x, this.top(def), '#c9ced6'); sfx.miss(); this.fx[def].dx = -dir * 8; await sleep(250); this.fx[def].dx = 0; }
     else {
-      e.crit ? sfx.crit() : sfx.hit();
+      sfx.impact(mv.el, e.crit);
       this.shake = e.crit ? 6 : 3;
       this.setAnim(def, 'hurt'); this.fx[def].tint = '#ffffff'; this.fx[def].tintAmt = 0.85;
       impact(this, look, def, e.crit);
@@ -173,7 +173,7 @@ export class BattleScene {
     const att = e.who, def = e.tgt || opp(att), F = this.fx[att];
     const stage = getFormEntry(this.formOf(att))?.form.stage || 1;
     const ms = 1000 / 12, ultimate = e.move === 'heavens_ascension';
-    banner(mv.n); sfx.zap(mv.el);
+    banner(mv.n); sfx.cast(mv.el, mv.p / 100);
     F.move = { a: anim, t0: performance.now(), ms };
     if (ultimate) for (let i = 0; i <= 8; i++) { this.dim = i * 0.06; await sleep(25); }
     // charge sparkles grow with the evolution stage
@@ -187,7 +187,7 @@ export class BattleScene {
     const c = this.center(def);
     if (e.miss) { floatText('Miss', c.x, this.top(def), '#c9ced6'); sfx.miss(); this.fx[def].dx = -dir * 8; await sleep(250); this.fx[def].dx = 0; }
     else {
-      e.crit ? sfx.crit() : sfx.hit();
+      sfx.impact(mv.el, e.crit);
       this.shake = (e.crit ? 6 : 3) + stage;
       if (stage >= 4) flash();
       this.setAnim(def, 'hurt'); this.fx[def].tint = '#ffffff'; this.fx[def].tintAmt = 0.85;

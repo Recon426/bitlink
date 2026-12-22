@@ -1,5 +1,5 @@
 // Offline support: cache the app shell, serve cache-first, refresh in background.
-const VERSION = 'bitlink-share-v24';
+const VERSION = 'bitlink-share-v25';
 const SHELL = [
   './',
   './css/style.css',
