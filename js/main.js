@@ -97,7 +97,7 @@ function updateDockState() {
 
 // ---- interactive training ---------------------------------------------------
 const pendingUnlocks = [];
-// PLACEHOLDER: extra for winning a training match against a friend.
+// Extra for winning a training match against a friend (approved: +6 bond, +6 happy).
 const VERSUS = { winBond: 6, winHappy: 6 };
 async function startTraining(kind, diff = 0, vs = null) {
   closeSheet();
