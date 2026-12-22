@@ -347,8 +347,8 @@ export class AdventureScene {
     this.key = key; this.L.rooms.get(key).seen = true;
     for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = this.nb(dc, dr); if (n) n.known = true; }
     const p = this.p;
-    if (from === 'w') p.x = ROOM_W - 12; else if (from === 'e') p.x = 12;
-    else if (from === 'n') { p.x = this.portalX(this.room, 1); p.y = BOT - 8; } // went up: arrive at this room's front portal
+    if (from === 'e') p.x = ROOM_W - 12; else if (from === 'w') p.x = 12; // walked left: arrive at the right edge; walked right: at the left edge
+    else if (from === 'n') { p.x = this.portalX(this.room, 1) + 18; p.y = BOT - 10; } // went up: arrive beside this room's front portal (so it stays visible)
     else if (from === 's') { p.x = this.portalX(this.room, -1); p.y = TOP + 6; } // went down: arrive at its back portal
     this.target = null; this.fade = 1; this.near = null;
     for (const f of this.room.foes) { this.initFoe(f); f.tx = f.x; f.ty = f.y; f.wait = 1 + Math.random() * 2; f.cool = Math.max(f.cool || 0, 1.2); if (this.remote) f.jump = true; }
@@ -452,9 +452,10 @@ export class AdventureScene {
     // room exits
     if (p.x < 4) { if (this.nb(-1, 0)) return this.enterRoom(this.nb(-1, 0).key, 'e'); p.x = 4; }
     if (p.x > ROOM_W - 4) { if (this.nb(1, 0)) return this.enterRoom(this.nb(1, 0).key, 'w'); p.x = ROOM_W - 4; }
-    const up = this.nb(0, -1), dn = this.nb(0, 1);
-    if (up && p.y <= TOP + 1 && Math.abs(p.x - this.portalX(this.room, -1)) < 9 && vy < 0) return this.enterRoom(up.key, 'n');
-    if (dn && p.y >= BOT - 1 && Math.abs(p.x - this.portalX(this.room, 1)) < 9 && vy > 0) return this.enterRoom(dn.key, 's');
+    const up = this.nb(0, -1), dn = this.nb(0, 1), tg = this.target;
+    // a tap stops a couple of pixels short of the target, so a tap on a portal counts as heading into it
+    if (up && p.y <= TOP + 3 && Math.abs(p.x - this.portalX(this.room, -1)) < 10 && (vy < 0 || (tg && tg.y <= TOP + 2))) return this.enterRoom(up.key, 'n');
+    if (dn && p.y >= BOT - 3 && Math.abs(p.x - this.portalX(this.room, 1)) < 12 && (vy > 0 || (tg && tg.y >= BOT - 2))) return this.enterRoom(dn.key, 's');
     this.cam = Math.max(0, Math.min(ROOM_W - W, p.x - W / 2));
     // roaming corrupted data: wander, chase when close, fight on contact
     if (!this.remote && this.simFoes(dt, true)) return;
@@ -526,8 +527,11 @@ function portal(x, px, py, col, t, dir) { // dir -1: back (up) portal standing a
     R(x, col, px - 9, py - 26, 18, 1);
     x.fillStyle = '#ffffff'; for (let k = 0; k < 3; k++) x.fillRect(px - k, py - 19 + k, 1 + 2 * k, 1); x.fillRect(px, py - 16, 1, 5);
   } else {
-    x.globalAlpha = 0.5 + 0.3 * Math.sin(t / 220); x.fillStyle = col; x.beginPath(); x.ellipse(px, py - 2, 11, 3, 0, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
-    x.fillStyle = '#ffffff'; for (let k = 0; k < 3; k++) x.fillRect(px - k, py - 4 + k, 1 + 2 * k, 1);
+    // floor pad leading down: dark rim, glowing centre and a bobbing down-arrow so it reads as a way out
+    x.fillStyle = '#1a1a24'; x.beginPath(); x.ellipse(px, py - 2, 14, 4.5, 0, 0, Math.PI * 2); x.fill();
+    x.globalAlpha = 0.6 + 0.3 * Math.sin(t / 220); x.fillStyle = col; x.beginPath(); x.ellipse(px, py - 2, 12, 3.4, 0, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
+    const ay = py - 16 + Math.round(Math.sin(t / 180) * 2);
+    R(x, '#1a1a24', px - 5, ay - 1, 11, 7); x.fillStyle = '#ffffff'; x.fillRect(px - 1, ay, 3, 2); for (let k = 0; k < 4; k++) x.fillRect(px - 4 + k, ay + 2 + k, 9 - 2 * k, 1);
   }
 }
 function marker(x, s, sx, sy, now) {
