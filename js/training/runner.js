@@ -5,14 +5,15 @@
 //     result(st, api) -> { score, perf (0..1), lines: [[label, value]] } }
 // The engine owns the full-screen display (it covers any device frame), countdown,
 // HUD, pause/exit, keyboard + touch input, sprite drawing and particles.
-import { frameAt, spriteHeight } from '../sprites/provider.js';
+import { frameAt, spriteHeight, portrait } from '../sprites/provider.js';
 import { homeForm } from '../systems/care.js';
 import { sfx } from '../core/audio.js';
 
 export const W = 180, H = 240;
 const KEYS = { ' ': 'a', Enter: 'a', ArrowUp: 'a', w: 'a', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
 
-export function runTraining(game, mod, diff = 0) {
+// vs: train together with a friend — shows their live score next to mine (see ui/friends.js)
+export function runTraining(game, mod, diff = 0, vs = null) {
   return new Promise((resolve) => {
     const s = game.s, formId = homeForm(s);
     const root = document.createElement('div');
@@ -20,10 +21,11 @@ export function runTraining(game, mod, diff = 0) {
     root.innerHTML = `
       <div class="tg-top"><button class="tg-pause" aria-label="Pause">II</button><b class="tg-title"></b>
         <span class="tg-stat"><small>TIME</small><em data-time>0</em></span><span class="tg-stat"><small>SCORE</small><em data-score>0</em></span><span class="tg-stat tg-combo"><small>COMBO</small><em data-combo>x1</em></span></div>
+      ${vs ? `<div class="tg-vs"><span class="me"></span><b class="ms">0</b><div class="vbar"><i></i></div><b class="ts">0</b><span class="them"></span><div class="vst"></div></div>` : ''}
       <div class="tg-stage"><canvas></canvas><div class="tg-msg"></div></div>
       <div class="tg-hint"></div>
       <div class="tg-ctrl"></div>
-      <div class="tg-paused"><div><h2>Paused</h2><button class="cta" data-p="resume">Resume</button><button class="cta ghost" data-p="exit">Exit training</button><p>Exiting gives no rewards and costs no energy.</p></div></div>`;
+      <div class="tg-paused"><div><h2>Paused</h2><button class="cta" data-p="resume">Resume</button><button class="cta ghost" data-p="exit">Exit training</button><p>Exiting gives no rewards and costs no energy.${vs ? ' Your friend wins this round.' : ''}</p></div></div>`;
     document.body.appendChild(root);
     root.querySelector('.tg-title').textContent = mod.title;
     root.querySelector('.tg-hint').textContent = mod.hint;
@@ -32,6 +34,11 @@ export function runTraining(game, mod, diff = 0) {
     const cv = root.querySelector('canvas'), g = cv.getContext('2d');
     const msg = root.querySelector('.tg-msg');
     const $t = root.querySelector('[data-time]'), $s = root.querySelector('[data-score]'), $c = root.querySelector('[data-combo]');
+    const V = vs && { me: root.querySelector('.tg-vs .ms'), them: root.querySelector('.tg-vs .ts'), bar: root.querySelector('.tg-vs .vbar i'), st: root.querySelector('.tg-vs .vst') };
+    if (vs) {
+      root.querySelector('.tg-vs .me').replaceWith(portrait(formId, 30));
+      root.querySelector('.tg-vs .them').replaceWith(portrait(vs.formId, 30));
+    }
 
     let K = 3;
     const fit = () => {
@@ -130,6 +137,12 @@ export function runTraining(game, mod, diff = 0) {
         api.text(mod.hint, W / 2, H / 2 + 24, '#cfd8ea', 7);
       }
       if (phase === 'end') { g.fillStyle = 'rgba(3,5,13,.35)'; g.fillRect(0, 0, W, H); api.text(st.over && api.time < mod.duration ? 'FINISHED' : "TIME'S UP!", W / 2, H / 2, '#ffd23f', 20); }
+      if (V) {
+        vs.tick?.(api.score);
+        const a = Math.max(0, api.score), b = Math.max(0, vs.them || 0), share = a + b > 0 ? a / (a + b) : 0.5;
+        V.me.textContent = a; V.them.textContent = b; V.bar.style.width = share * 100 + '%';
+        V.st.textContent = vs.state === 'left' ? `${vs.name} left — you win this round` : vs.state === 'done' ? `${vs.name} finished` : a > b ? 'You lead!' : b > a ? `${vs.name} leads` : 'Neck and neck';
+      }
       $t.textContent = Math.max(0, Math.ceil(mod.duration - api.time));
       $s.textContent = api.score;
       $c.textContent = 'x' + (st.mult ? st.mult.toFixed(st.mult % 1 ? 2 : 0) : 1);

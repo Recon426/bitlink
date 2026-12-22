@@ -97,17 +97,20 @@ function updateDockState() {
 
 // ---- interactive training ---------------------------------------------------
 const pendingUnlocks = [];
-async function startTraining(kind, diff = 0) {
+// PLACEHOLDER: extra for winning a training match against a friend.
+const VERSUS = { winBond: 6, winHappy: 6 };
+async function startTraining(kind, diff = 0, vs = null) {
   closeSheet();
   const s = game.s, p = s.p;
   if (p.sleeping) { toast('Your partner is asleep — wake them to train.'); sfx.no(); return; }
-  if (p.energy < TRAIN_COST) { toast('Not enough energy — rest or wait a bit.'); sfx.no(); return; }
-  if (game.locked) return;
+  if (p.energy < TRAIN_COST) { toast('Not enough energy — rest or wait a bit.'); sfx.no(); vs?.quit(); return; }
+  if (game.locked) { vs?.quit(); return; }
   game.locked = true; updateDockState();
   Music.stop();
   let res = null;
-  try { res = await runTraining(game, MINIGAMES[kind], diff); } finally { game.locked = false; updateDockState(); if (game.mode === 'home') Music.play('home'); }
-  if (!res) { toast('Training exited — no energy used.'); return refresh(); }
+  try { res = await runTraining(game, MINIGAMES[kind], diff, vs); } finally { game.locked = false; updateDockState(); if (game.mode === 'home') Music.play('home'); }
+  if (!res) { if (vs) { vs.quit(); toast(`You left the match — ${vs.name} wins this round. No energy used.`); } else toast('Training exited — no energy used.'); return refresh(); }
+  vs?.sendEnd(res.score);
   const perf = Math.max(0, Math.min(1, res.perf || 0));
   const grade = gradeFor(perf), d = DIFFS[diff];
   const r = train(s, kind, perf, { mult: grade.mult * (1 + d.bonus) });
@@ -125,10 +128,20 @@ async function startTraining(kind, diff = 0) {
   for (const k in r.gain) if (r.gain[k] > 0) setTimeout(() => floatText(`+${r.gain[k]} ${k.toUpperCase()}`, h.pet.x, h.headY() - 4, k === 'hp' ? '#5ef08a' : '#ffd23f'), i++ * 350);
   if (perf >= 0.82) { h.celebrate(); game.companion.say('trainGreat').then((t) => h.say(t)); } else { h.act('happy', 800); game.companion.say('train').then((t) => h.say(t)); }
   game.companion.remember('trained', kind);
+  let versus = null;
+  if (vs) { // wait for my friend's final score, then crown the winner
+    if (vs.state === 'playing') openSheet('Training match', `<p style="text-align:center">Waiting for ${esc(vs.name)} to finish…</p><p style="text-align:center;font:700 28px 'Pixelify Sans',monospace">${res.score}</p>`);
+    const f = await vs.final();
+    const outcome = f.left || f.timeout ? 'left' : res.score > f.score ? 'win' : res.score < f.score ? 'lose' : 'tie';
+    versus = { name: vs.name, me: res.score, them: f.score ?? null, outcome, rematch: vs.rematch };
+    if (outcome === 'win' || outcome === 'left') { p.bond = clamp(p.bond + VERSUS.winBond, 0, 1000); p.happy = clamp(p.happy + VERSUS.winHappy, 0, 100); }
+    s.stats.trainMatches = (s.stats.trainMatches || 0) + 1; if (outcome === 'win' || outcome === 'left') s.stats.trainWins = (s.stats.trainWins || 0) + 1;
+    save(s); vs.done();
+  }
   pendingUnlocks.push(...checkUnlocks(s)); checkAchievements(); persist();
   const flush = () => setTimeout(() => { if (!game.locked && pendingUnlocks.length) announceUnlocks(pendingUnlocks.splice(0)); }, 300);
-  Sheets.trainResultSheet(game, { ...r, ...res, kind, diff, grade, best: Math.max(prev, res.score), newBest, unlocked }, {
-    onAgain: () => startTraining(kind, diff),
+  Sheets.trainResultSheet(game, { ...r, ...res, kind, diff, grade, best: Math.max(prev, res.score), newBest, unlocked, versus }, {
+    onAgain: () => (versus ? versus.rematch(kind, diff) : startTraining(kind, diff)),
     onHome: () => closeSheet(),
     onOther: () => { if (pendingUnlocks.length) return closeSheet(); Sheets.trainSheet(game, startTraining); },
     onClose: flush,
@@ -436,6 +449,7 @@ export async function startGame(s, greet) {
   save(s);
 }
 game.startGame = startGame;
+game.startTraining = startTraining;
 game.goHome = goHome;
 
 function registerSW() {

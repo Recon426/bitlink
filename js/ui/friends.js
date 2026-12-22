@@ -1,11 +1,11 @@
-// Play with friends: connect by code, see each other's partner, battle, and explore the Net together.
-// Train together comes in a later round.
+// Play with friends: connect by code, see each other's partner, battle, explore the Net together,
+// and race each other at the same training game.
 import { openSheet, closeSheet, toast, esc } from './dom.js';
 import { icon } from './icons.js';
 import { portrait } from '../sprites/provider.js';
 import { getFormEntry } from '../data/species.js';
 import { ELEMENTS } from '../data/types.js';
-import { homeForm, addXp, clamp } from '../systems/care.js';
+import { homeForm, addXp, clamp, TRAININGS, DIFFS, TRAIN_COST } from '../systems/care.js';
 import { checkUnlocks } from '../systems/evolution.js';
 import { startFriendBattle, resolveTurn, playerEvoOptions } from '../systems/battle.js';
 import { hostGame, joinGame, leave, send, onLink, linkState, cleanCode, PROTO } from '../core/link.js';
@@ -16,19 +16,21 @@ import { sfx } from '../core/audio.js';
 // PLACEHOLDER rewards for a friendly battle (no bits or items, so it can't be farmed).
 export const FRIENDLY = { winXp: 0.6, bondWin: 8, bondLose: 5 };
 
-const F = { phase: 'idle', code: '', friend: null, game: null, waitingAnswer: false, ctl: null, run: null, err: '' };
+const F = { phase: 'idle', code: '', friend: null, game: null, waitingAnswer: false, ctl: null, run: null, vs: null, err: '' };
+const busy = (game) => game.mode !== 'home' || game.locked || F.ctl || F.run || F.vs;
 const LOST = { lost: true }, FORFEIT = { forfeit: true }, QUIT = { quit: true };
 
 // ---- what my game tells my friend's game about my partner ----
 function mySnap(s) {
-  return { name: s.p.name, formId: homeForm(s), level: s.p.level, perm: { ...s.p.stats }, bond: s.p.bond, link: Math.floor(s.p.link), sleeping: !!s.p.sleeping };
+  return { name: s.p.name, formId: homeForm(s), level: s.p.level, perm: { ...s.p.stats }, bond: s.p.bond, link: Math.floor(s.p.link), sleeping: !!s.p.sleeping, tl: { ...(s.training?.level || {}) } };
 }
 // a friend's snapshot is checked before it is used: known form, sane numbers
 function checkSnap(x) {
   if (!x || typeof x !== 'object' || !getFormEntry(x.formId)) return null;
   const num = (v, lo, hi) => (Number.isFinite(+v) ? clamp(Math.round(+v), lo, hi) : lo);
   const perm = {}; for (const k of ['hp', 'atk', 'spa', 'def', 'spd']) perm[k] = num(x.perm?.[k], 1, 9999);
-  return { name: String(x.name || 'Friend').slice(0, 16), formId: x.formId, level: num(x.level, 1, 99), perm, bond: num(x.bond, 0, 1000), link: num(x.link, 0, 100), sleeping: !!x.sleeping };
+  const tl = {}; for (const k in TRAININGS) tl[k] = num(x.tl?.[k], 0, DIFFS.length - 1);
+  return { name: String(x.name || 'Friend').slice(0, 16), formId: x.formId, level: num(x.level, 1, 99), perm, bond: num(x.bond, 0, 1000), link: num(x.link, 0, 100), sleeping: !!x.sleeping, tl };
 }
 
 // ---- connection events ----
@@ -37,11 +39,12 @@ function wireLink(game) {
   onLink('error', (msg) => toast(msg));
   onLink('lost', () => {
     const name = F.friend?.name;
-    const ctl = F.ctl, run = F.run;
+    const ctl = F.ctl, run = F.run, vs = F.vs;
     if (ctl) ctl.lost();
     if (run) run.lost();
+    if (vs) vs.lost();
     F.phase = 'idle'; F.friend = null; F.waitingAnswer = false;
-    if (!ctl && !run) { toast(name ? `Lost the connection to ${name}.` : 'Connection lost.'); if (sheetIsMine()) render(); }
+    if (!ctl && !run && !vs) { toast(name ? `Lost the connection to ${name}.` : 'Connection lost.'); if (sheetIsMine()) render(); }
   });
   onLink('msg', (m) => {
     switch (m.t) {
@@ -57,7 +60,7 @@ function wireLink(game) {
       case 'challenge': {
         const f = checkSnap(m.p); if (f) F.friend = f;
         const s = game.s;
-        if (game.mode !== 'home' || game.locked || F.ctl || F.run) return send('answer', { ok: false, why: 'busy' });
+        if (busy(game)) return send('answer', { ok: false, why: 'busy' });
         if (s.p.sleeping) return send('answer', { ok: false, why: 'asleep' });
         challengeSheet(game);
         break;
@@ -75,7 +78,7 @@ function wireLink(game) {
         const f = checkSnap(m.p); if (f) F.friend = f;
         const z = getZone(m.zone), s = game.s;
         if (!z) return;
-        if (game.mode !== 'home' || game.locked || F.ctl || F.run) return send('co_answer', { ok: false, why: 'busy' });
+        if (busy(game)) return send('co_answer', { ok: false, why: 'busy' });
         if (s.p.sleeping) return send('co_answer', { ok: false, why: 'asleep' });
         if (s.p.level < z.unlock) return send('co_answer', { ok: false, why: 'level' });
         inviteSheet(game, z);
@@ -94,6 +97,25 @@ function wireLink(game) {
         F.run = startCoopRun(game, z, coOpts(game, false, m.layout)) || null;
         break;
       }
+      case 'tr_invite': {
+        const f = checkSnap(m.p); if (f) F.friend = f;
+        const s = game.s, diff = +m.diff || 0;
+        if (!TRAININGS[m.kind] || !DIFFS[diff]) return;
+        if (busy(game)) return send('tr_answer', { ok: false, why: 'busy' });
+        if (s.p.sleeping) return send('tr_answer', { ok: false, why: 'asleep' });
+        if (s.p.energy < TRAIN_COST) return send('tr_answer', { ok: false, why: 'tired' });
+        if ((s.training?.level?.[m.kind] || 0) < diff) return send('tr_answer', { ok: false, why: 'diff' });
+        trainInviteSheet(game, m.kind, diff);
+        break;
+      }
+      case 'tr_answer': {
+        if (F.waitingAnswer !== 'train') return; F.waitingAnswer = false;
+        if (!m.ok) { toast(m.why === 'asleep' ? `${F.friend?.name || 'Their partner'} is asleep right now.` : m.why === 'busy' ? 'Your friend is busy. Try again in a moment.' : m.why === 'tired' ? `${F.friend?.name || 'Their partner'} is too tired to train right now.` : m.why === 'diff' ? 'Your friend hasn’t unlocked that difficulty yet.' : 'Your friend said not right now.'); return render(); }
+        const f = checkSnap(m.p); if (f) F.friend = f;
+        startVersus(game, F.pendingTrain.kind, F.pendingTrain.diff);
+        break;
+      }
+      case 'tr_score': case 'tr_end': case 'tr_quit': F.vs?.onMsg(m); break;
       default:
         if (m.t === 'co_act' || m.t === 'co_turn' || m.t === 'forfeit') F.ctl?.onMsg(m);
         else if (m.t.startsWith('co_')) F.run?.onMsg(m);
@@ -131,7 +153,7 @@ function render() {
     return;
   }
   openSheet('Play with friends', `${mark('start')}
-    <p>Battle a friend's Bitlink or explore the Net together, phone to phone. Both of you need the game open.</p>
+    <p>Battle a friend's Bitlink, explore the Net together or race each other in training, phone to phone. Both of you need the game open.</p>
     ${F.err ? `<p style="color:#ff8a8a">${esc(F.err)}</p>` : ''}
     <button class="tile" data-a="host" style="width:100%;margin-bottom:10px"><div class="ic">${icon('net', 'var(--acc)')}</div><div><b>Host a game</b><span>Get a code to give your friend</span></div></button>
     <div class="tile" style="flex-direction:column;align-items:stretch;gap:8px">
@@ -139,7 +161,7 @@ function render() {
       <input type="text" id="fcode" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="6-letter code" style="text-transform:uppercase;letter-spacing:4px;font-size:22px;text-align:center">
       <button class="cta" data-a="join">Join</button>
     </div>
-    <p style="color:var(--mut);font-size:12px;margin-top:12px">Works best on Wi-Fi. Coming soon: train together.</p>`, (b) => {
+    <p style="color:var(--mut);font-size:12px;margin-top:12px">Works best on Wi-Fi.</p>`, (b) => {
     b.onclick = async (e) => {
       const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
       F.err = '';
@@ -167,10 +189,10 @@ function lobby(game) {
     <div class="grid2" style="margin-top:14px">
       <button class="tile" data-a="battle" ${F.waitingAnswer ? 'disabled' : ''}><div class="ic">${icon('battle', 'var(--acc)')}</div><div><b>${F.waitingAnswer === true ? 'Waiting…' : 'Battle'}</b><span>${F.waitingAnswer === true ? `Asking ${esc(f.name)}` : 'Partner vs partner'}</span></div></button>
       <button class="tile" data-a="adv" ${F.waitingAnswer ? 'disabled' : ''}><div class="ic">${icon('net', 'var(--acc)')}</div><div><b>${F.waitingAnswer === 'adv' ? 'Waiting…' : 'Adventure'}</b><span>${F.waitingAnswer === 'adv' ? `Asking ${esc(f.name)}` : 'Explore the Net together'}</span></div></button>
-      <button class="tile" disabled><div class="ic">${icon('train', 'var(--acc)')}</div><div><b>Train</b><span>Coming soon</span></div></button>
+      <button class="tile" data-a="train" ${F.waitingAnswer ? 'disabled' : ''}><div class="ic">${icon('train', 'var(--acc)')}</div><div><b>${F.waitingAnswer === 'train' ? 'Waiting…' : 'Train'}</b><span>${F.waitingAnswer === 'train' ? `Asking ${esc(f.name)}` : 'Same game, highest score wins'}</span></div></button>
       <button class="tile" data-a="leave"><div class="ic">${icon('close', 'var(--acc)')}</div><div><b>Leave</b><span>Disconnect</span></div></button>
     </div>
-    <p style="color:var(--mut);font-size:12px;margin-top:12px">Friendly battles give experience and bond, not bits or items. Mastery bonuses are off so it's a fair fight. On an adventure together you each keep your own rewards, and enemies that catch you both in the same room fight you as a team.</p>`, (b) => {
+    <p style="color:var(--mut);font-size:12px;margin-top:12px">Friendly battles give experience and bond, not bits or items. Mastery bonuses are off so it's a fair fight. In a training match you both get normal training rewards and the winner gets a little extra bond. On an adventure together you each keep your own rewards, and enemies that catch you both in the same room fight you as a team.</p>`, (b) => {
     b.querySelector('#fport').replaceWith(portrait(f.formId, 72));
     b.onclick = async (e) => {
       const a = e.target.closest('[data-a]')?.dataset.a; if (!a || e.target.closest('[disabled]')) return;
@@ -178,6 +200,11 @@ function lobby(game) {
       if (a === 'battle') {
         if (game.s.p.sleeping) return toast('Your partner is asleep.');
         F.waitingAnswer = true; send('challenge', { p: mySnap(game.s) }); render();
+      }
+      if (a === 'train') {
+        if (game.s.p.sleeping) return toast('Your partner is asleep.');
+        if (game.s.p.energy < TRAIN_COST) return toast('Not enough energy to train — rest or wait a bit.');
+        trainPicker(game);
       }
       if (a === 'adv') {
         if (game.s.p.sleeping) return toast('Your partner is asleep.');
@@ -300,4 +327,80 @@ function startPvp(game) {
   };
   F.ctl = ctl; closeSheet();
   game.startBattle('friend', null, { pvp: ctl, theme: 'arena', intro: `${friend.name} sends out ${game.formName(friend.formId)}!` });
+}
+
+// ---- train together: the same minigame at the same time, highest score wins ----
+function trainPicker(game, kind = null) {
+  const f = F.friend, s = game.s;
+  if (!kind) {
+    openSheet('Train together', `${mark('train')}
+      <p>Pick a training game. You and ${esc(f.name)} play it at the same time and race for the highest score. Costs ${TRAIN_COST} energy each, like normal training.</p>
+      <div class="grid2">${Object.entries(TRAININGS).map(([k, t]) => `<button class="tile" data-k="${k}"><div><b>${esc(t.game)}</b><span>${esc(t.n)}</span></div></button>`).join('')}</div>
+      <button class="tile" data-k="back" style="width:100%;margin-top:10px;justify-content:center"><b>Back</b></button>`, (b) => {
+      b.onclick = (e) => { const t = e.target.closest('[data-k]'); if (!t) return; sfx.tap?.(); if (t.dataset.k === 'back') return render(); trainPicker(game, t.dataset.k); };
+    });
+    return;
+  }
+  const lv = Math.min(s.training?.level?.[kind] || 0, f.tl?.[kind] || 0);
+  openSheet(TRAININGS[kind].game, `${mark('train')}
+    <p>Pick a difficulty you've both unlocked.</p>
+    <div class="grid1">${DIFFS.map((d, i) => `<button class="tile" data-d="${i}" ${i > lv ? 'disabled' : ''}><div><b>${esc(d.n)}</b><span>${i > lv ? 'Not unlocked by both of you yet' : d.bonus ? `+${Math.round(d.bonus * 100)}% rewards` : 'Standard rewards'}</span></div></button>`).join('')}</div>
+    <button class="tile" data-d="back" style="width:100%;margin-top:10px;justify-content:center"><b>Back</b></button>`, (b) => {
+    b.onclick = (e) => {
+      const t = e.target.closest('[data-d]'); if (!t || t.disabled) return; sfx.tap?.();
+      if (t.dataset.d === 'back') return trainPicker(game);
+      inviteTrain(game, kind, +t.dataset.d);
+    };
+  });
+}
+function inviteTrain(game, kind, diff) {
+  F.pendingTrain = { kind, diff }; F.waitingAnswer = 'train';
+  send('tr_invite', { kind, diff, p: mySnap(game.s) }); render();
+}
+function trainInviteSheet(game, kind, diff) {
+  const f = F.friend; let answered = false;
+  openSheet('Training match!', `${mark('invite')}
+    <div style="text-align:center"><span id="fport"></span><p><b>${esc(f.name)}</b> challenges you to <b>${esc(TRAININGS[kind].game)}</b> (${esc(DIFFS[diff].n)})! Highest score wins.</p></div>
+    <div class="grid2"><button class="cta" data-a="yes">Let's go!</button><button class="tile" data-a="no" style="justify-content:center"><b>Not now</b></button></div>`, (b) => {
+    b.querySelector('#fport').replaceWith(portrait(f.formId, 120));
+    b.onclick = (e) => {
+      const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+      if (a === 'no') { answered = true; send('tr_answer', { ok: false }); closeSheet(); return; }
+      const s = game.s;
+      if (s.p.sleeping || s.p.energy < TRAIN_COST) { answered = true; send('tr_answer', { ok: false, why: s.p.sleeping ? 'asleep' : 'tired' }); closeSheet(); return toast(s.p.sleeping ? 'Your partner is asleep.' : 'Not enough energy to train.'); }
+      answered = true; send('tr_answer', { ok: true, p: mySnap(s) });
+      startVersus(game, kind, diff);
+    };
+  }, () => { if (!answered) send('tr_answer', { ok: false }); });
+}
+function startVersus(game, kind, diff) {
+  const f = F.friend;
+  let fin = null, finWait = null, timer = null, lastSent = 0, lastScore = null;
+  const settle = (v) => { if (fin) return; fin = v; clearTimeout(timer); const w = finWait; finWait = null; w?.(v); };
+  const vs = {
+    name: f.name, formId: f.formId, them: 0, state: 'playing',
+    tick(score) { const now = performance.now(); if (score !== lastScore && now - lastSent > 250) { send('tr_score', { score }); lastSent = now; lastScore = score; } },
+    sendEnd(score) { send('tr_end', { score }); },
+    quit() { send('tr_quit'); F.vs = null; },
+    // my friend's final score: { score } or { left } (they quit or the connection dropped) or { timeout }
+    final() {
+      if (fin) return Promise.resolve(fin);
+      return new Promise((r) => { finWait = r; timer = setTimeout(() => settle({ timeout: true }), 30000); });
+    },
+    onMsg(m) {
+      if (m.t === 'tr_score') vs.them = +m.score || 0;
+      if (m.t === 'tr_end') { vs.them = +m.score || 0; vs.state = 'done'; settle({ score: vs.them }); }
+      if (m.t === 'tr_quit') { vs.state = 'left'; settle({ left: true }); }
+    },
+    lost() { vs.state = 'left'; settle({ left: true }); },
+    done() { F.vs = null; },
+    rematch(k, d) {
+      closeSheet();
+      if (!linkState().connected || !F.friend) return toast('Your friend is no longer connected.');
+      if (game.s.p.energy < TRAIN_COST) return toast('Not enough energy for a rematch.');
+      inviteTrain(game, k, d);
+    },
+  };
+  F.vs = vs; closeSheet();
+  game.startTraining(kind, diff, vs);
 }

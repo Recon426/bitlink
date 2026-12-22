@@ -72,10 +72,13 @@ export function trainResultSheet(game, r, { onAgain, onHome, onOther, onClose })
     row('XP', `+${r.xp}`), row('Bond', `+${r.bond}`),
     row('Energy left', `${Math.floor(r.energy)}/${game.s.p.maxEnergy}`),
   ];
-  openSheet('Training results', `<div class="tr-grade g-${r.grade.id}"><small>GRADE</small><b>${r.grade.id}</b><span>×${r.grade.mult.toFixed(2)} gains</span></div>
+  const v = r.versus;
+  const vsHtml = v ? `<div class="vs-res ${v.outcome === 'lose' ? 'lose' : v.outcome === 'tie' ? '' : 'win'}"><b>${v.outcome === 'win' ? 'You win!' : v.outcome === 'lose' ? `${esc(v.name)} wins!` : v.outcome === 'tie' ? "It's a tie!" : 'You win!'}</b>
+    <span>${v.outcome === 'left' ? `${esc(v.name)} didn't finish the match.` : `You ${v.me} · ${esc(v.name)} ${v.them}`}${v.outcome === 'win' || v.outcome === 'left' ? ' · winner bonus: +Bond +Happy' : ''}</span></div>` : '';
+  openSheet(v ? 'Training match' : 'Training results', `${vsHtml}<div class="tr-grade g-${r.grade.id}"><small>GRADE</small><b>${r.grade.id}</b><span>×${r.grade.mult.toFixed(2)} gains</span></div>
     ${r.unlocked ? `<p class="tr-unlock">${esc(DIFFS[r.unlocked].n)} difficulty unlocked!</p>` : ''}
     <div class="tr-list">${lines.join('')}</div>
-    <div class="grid1" style="margin-top:12px"><button class="cta" data-a="again" ${game.s.p.energy < TRAIN_COST ? 'disabled' : ''}>Train again</button>
+    <div class="grid1" style="margin-top:12px"><button class="cta" data-a="again" ${game.s.p.energy < TRAIN_COST ? 'disabled' : ''}>${v ? 'Rematch' : 'Train again'}</button>
     <div class="grid2"><button class="cta ghost" data-a="other">Another training</button><button class="cta ghost" data-a="home">Habitat</button></div></div>`,
   (b) => b.onclick = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'again') onAgain(); if (a === 'home') onHome(); if (a === 'other') onOther(); }, onClose);
 }

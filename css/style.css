@@ -249,6 +249,15 @@ body.framed.fsheet-top .sheet.open .sheet-card { transform: none; }
 .tg-stage canvas { image-rendering: pixelated; border-radius: 14px; box-shadow: 0 0 0 2px #1f2c5a, 0 10px 30px rgba(0,0,0,.6); touch-action: none; }
 .tg-msg { position: absolute; top: 12%; left: 0; right: 0; text-align: center; font: 700 18px 'Pixelify Sans', monospace; color: var(--acc); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .tg-msg.on { opacity: 1; }
+.tg-vs { display: grid; grid-template-columns: auto auto 1fr auto auto; align-items: center; gap: 6px; padding: 2px 4px 6px; }
+.tg-vs b { font: 700 15px 'Pixelify Sans', monospace; min-width: 34px; text-align: center; }
+.tg-vs .ms { color: var(--acc); } .tg-vs .ts { color: #ff9be0; }
+.tg-vs .vbar { height: 10px; border-radius: 5px; background: #ff9be0; overflow: hidden; }
+.tg-vs .vbar i { display: block; height: 100%; width: 50%; background: var(--acc); transition: width .25s; }
+.tg-vs .vst { grid-column: 1 / -1; text-align: center; font-size: 11px; color: var(--mut); margin-top: -2px; }
+.vs-res { text-align: center; padding: 10px; border-radius: 12px; margin-bottom: 10px; background: var(--panel); }
+.vs-res b { display: block; font: 700 22px 'Pixelify Sans', monospace; }
+.vs-res.win b { color: #ffd23f; } .vs-res.lose b { color: #ff9be0; }
 .tg-hint { text-align: center; font-size: 12px; color: var(--mut); padding: 6px 4px; }
 .tg-ctrl { display: flex; gap: 10px; justify-content: center; }
 .tg-ctrl:empty { display: none; }
