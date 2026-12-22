@@ -4,7 +4,7 @@ import { creature, families, allFormIds, isDiscovered, dexProgress, family } fro
 import { ELEMENTS, ELEMENT_IDS, COMBAT } from '../data/types.js';
 import { STAGE_NAMES } from '../data/species.js';
 import { TRAININGS, DIFFS } from '../systems/care.js';
-import { frameAt } from '../sprites/provider.js';
+import { drawFitted } from '../sprites/provider.js';
 import { sfx } from '../core/audio.js';
 import { icon, elIcon } from './icons.js';
 import { esc } from './dom.js';
@@ -36,9 +36,7 @@ export function openLinkDex(game, { onClose, start } = {}) {
   };
   const paint = (o, t) => {
     const g = o.c.getContext('2d'), S = o.c.width; g.clearRect(0, 0, S, S); g.imageSmoothingEnabled = false;
-    const { frame, flip } = frameAt(o.id, o.known ? (o.big ? st.anim : o.anim) : 'idle', o.known ? t : 0);
-    const k = Math.min((S * 0.92) / frame.width, (S * 0.92) / frame.height), w = frame.width * k, h = frame.height * k;
-    g.save(); g.translate(S / 2, S - S * 0.04); if (flip) g.scale(-1, 1); g.drawImage(frame, -w / 2, -h, w, h); g.restore();
+    drawFitted(g, o.id, o.known ? (o.big ? st.anim : o.anim) : 'idle', o.known ? t : 0, S / 2, S - S * 0.04, S * 0.88, S * 0.88);
     if (!o.known) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#3a4a7a'; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'source-over'; }
   };
   let last = 0;

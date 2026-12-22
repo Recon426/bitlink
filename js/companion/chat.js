@@ -3,7 +3,7 @@
 // comes from the companion memory (memory.js); which AI writes the words comes from
 // providers.js. Voice in: Claude dictation -> browser speech recognition -> the phone
 // keyboard's mic. Voice out: Claude TTS -> browser speech synthesis.
-import { frameAt } from '../sprites/provider.js';
+import { drawFitted } from '../sprites/provider.js';
 import { homeForm } from '../systems/care.js';
 import { getFormEntry } from '../data/species.js';
 import { LORE } from '../data/lore.js';
@@ -60,12 +60,9 @@ export function openTalk(game, { onClose } = {}) {
   const setAnim = (a, ms = 1600) => { anim = a; animUntil = performance.now() + ms; };
   const draw = (now) => {
     if (now > animUntil) anim = p.sleeping ? 'sleep' : 'idle';
-    const { frame, flip } = frameAt(homeForm(s), anim, now - t0);
     g.clearRect(0, 0, 96, 96); g.imageSmoothingEnabled = false;
-    const sc = Math.min(84 / frame.width, 84 / frame.height), w = frame.width * sc, h = frame.height * sc;
     const bob = talking ? Math.round(Math.sin(now / 90) * 2) : 0;
-    g.save(); g.translate(48, 92 + bob); if (flip) g.scale(-1, 1);
-    g.drawImage(frame, -w / 2, -h, w, h); g.restore();
+    drawFitted(g, homeForm(s), anim, now - t0, 48, 92 + bob, 84, 84);
     raf = requestAnimationFrame(draw);
   };
   raf = requestAnimationFrame(draw);

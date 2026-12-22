@@ -51,12 +51,12 @@ function trimH(c) {
 }
 
 export async function initPacks(state) {
-  packs.clear();
+  packs.clear(); boxCache.clear();
   for (const formId of Object.keys(state.packs || {})) {
     try { const p = await loadPackFrames(formId, state.packs[formId]); if (p) packs.set(formId, p); } catch (e) { console.warn('pack load', formId, e); }
   }
 }
-export function setPack(formId, pack) { if (pack) packs.set(formId, pack); else packs.delete(formId); }
+export function setPack(formId, pack) { if (pack) packs.set(formId, pack); else packs.delete(formId); boxCache.clear(); }
 export function hasPack(formId) { return packs.has(formId); }
 export function hasArt(formId) { return packs.has(formId) || builtin.has(formId); }
 export function packName(formId) { return packs.get(formId)?.name || null; }
@@ -95,14 +95,43 @@ export function spriteHeight(formId) {
 
 export function animLength(anim) { const d = ANIMS[anim]; return d ? d.ms * d.frames.length : 400; }
 
+// Bundled frames share one padded canvas per form (sized to its widest pose), so fitting the
+// canvas into a box shrinks the creature. These fit the visible pixels instead.
+const boxCache = new Map();
+export function contentBox(formId, anim = 'idle') {
+  const key = `${packs.has(formId) ? 'p' : builtin.has(formId) ? 'b' : 'g'}:${formId}:${anim}`;
+  let b = boxCache.get(key); if (b) return b;
+  const seen = new Set(); let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1, W = 1, H = 1;
+  for (let t = 0; t < 4000 && seen.size < 16; t += 40) {
+    const f = frameAt(formId, anim, t).frame; if (seen.has(f)) continue; seen.add(f); W = f.width; H = f.height;
+    const d = f.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 16) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  b = x1 < 0 ? { x: 0, y: 0, w: W, h: H } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  boxCache.set(key, b); return b;
+}
+// Draw a form so its visible pixels fit bw x bh, feet centred on (cx, by). The idle pose sets the
+// scale (so switching anims doesn't resize it); wider poses shrink only as much as they must to fit.
+export function drawFitted(g, formId, anim, tMs, cx, by, bw, bh) {
+  const r = frameAt(formId, anim, tMs), f = r.frame, ref = contentBox(formId, 'idle'), b = anim === 'idle' ? ref : contentBox(formId, anim);
+  const k = Math.min(bw / ref.w, bh / ref.h, bw / b.w, bh / b.h);
+  const bx = r.flip ? f.width - b.x - b.w : b.x, dx = cx - (bx + b.w / 2) * k, dy = by - (b.y + b.h) * k;
+  g.save(); if (r.flip) { g.translate(dx + f.width * k, dy); g.scale(-1, 1); g.drawImage(f, 0, 0, f.width * k, f.height * k); } else g.drawImage(f, dx, dy, f.width * k, f.height * k); g.restore();
+  return r;
+}
+// A frame cropped to the form's visible pixels (already mirrored if the art faces left).
+export function croppedFrame(formId, anim = 'idle', tMs = 0) {
+  const r = frameAt(formId, anim, tMs), b = contentBox(formId, anim), c = document.createElement('canvas'); c.width = b.w; c.height = b.h;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  if (r.flip) { g.translate(b.w, 0); g.scale(-1, 1); g.drawImage(r.frame, -(r.frame.width - b.x - b.w), -b.y); } else g.drawImage(r.frame, -b.x, -b.y);
+  return { frame: c, flip: false, res: r.res };
+}
+
 // Static portrait canvas (for menus)
 export function portrait(formId, size = 64) {
-  const { frame, flip, res } = frameAt(formId, 'idle', 0);
+  const { res } = frameAt(formId, 'idle', 0);
   const c = document.createElement('canvas'); c.width = size * 2; c.height = size * 2; c.style.width = c.style.height = size + 'px'; size *= 2;
   const x = c.getContext('2d'); x.imageSmoothingEnabled = res > 1;
-  const s = Math.min(size / frame.width, size / frame.height);
-  const w = frame.width * s, h = frame.height * s;
-  x.save(); if (flip) { x.translate(size, 0); x.scale(-1, 1); }
-  x.drawImage(frame, (size - w) / 2, size - h, w, h); x.restore();
+  drawFitted(x, formId, 'idle', 0, size / 2, size * 0.98, size * 0.96, size * 0.96);
   return c;
 }

@@ -1,7 +1,7 @@
 // Link Evolution cutscene: a full-screen pixel-art sequence that works with any
 // form's sprite (built-in atlas, imported pack or generated art).
 // Stages: data storm -> light rings -> shatter into pixels -> vortex -> rebuild -> reveal.
-import { frameAt } from '../sprites/provider.js';
+import { croppedFrame } from '../sprites/provider.js';
 import { getFormEntry, STAGE_NAMES } from '../data/species.js';
 import { ELEMENTS } from '../data/types.js';
 import { sfx } from '../core/audio.js';
@@ -42,7 +42,7 @@ export function playEvoCutscene(game, { from, to, warp = false, name }) {
     };
     // Render a form's idle frame to a canvas at display size and sample it into pixel particles.
     function prep(formId, entry) {
-      const { frame, flip } = frameAt(formId, 'idle', 0);
+      const { frame, flip } = croppedFrame(formId, 'idle', 0);
       // larger stages appear bigger, so the growth is felt
       const st = entry?.form.stage || 1, h = spriteH * (0.62 + st * 0.095);
       const s = Math.min(h / frame.height, (W * 0.8) / frame.width);
