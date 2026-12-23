@@ -28,6 +28,7 @@ import { talkInClaudeSheet } from './ui/claudelink.js';
 import { MINIGAMES, runTraining } from './training/index.js';
 import { runSelect } from './ui/select.js';
 import { initFramepad, applyFrame } from './ui/framepad.js';
+import { initFold } from './ui/fold.js';
 import { getMove, kindTag, moveKind } from './data/moves.js';
 import { ELEMENTS, STATUS, effectiveness } from './data/types.js';
 
@@ -405,6 +406,7 @@ async function boot() {
   initEngine($('view'), $('overlay'));
   document.addEventListener('pointerdown', unlockAudio, { once: false, passive: true });
   buildMeters();
+  initFold();
   initFramepad(game, { menu: () => Sheets.menuSheet(game), status: () => Sheets.statusSheet(game) });
   $('who').onclick = () => { if (game.s && game.mode === 'home') { sfx.tap(); Sheets.statusSheet(game); } };
   $('sheet-close').onclick = () => { sfx.close(); closeSheet(); };

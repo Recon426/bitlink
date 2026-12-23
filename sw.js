@@ -1,5 +1,5 @@
 // Offline support: cache the app shell, serve cache-first, refresh in background.
-const VERSION = 'bitlink-share-v26';
+const VERSION = 'bitlink-share-v27';
 const SHELL = [
   './',
   './css/style.css',
@@ -50,6 +50,7 @@ const SHELL = [
   './js/data/frames.js',
   './assets/frames/linkdevice.webp',
   './js/ui/framepad.js',
+  './js/ui/fold.js',
   './js/ui/evoscene.js',
   './assets/partners/moves.json',
   './assets/partners/paxmon_moves.png',

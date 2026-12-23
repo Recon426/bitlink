@@ -458,3 +458,66 @@ body.framed.fsheet-top .sheet.open .sheet-card { transform: none; }
 .mv-list { display: grid; gap: 4px; margin: 6px 0; }
 .mv-list > div { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .mv-list small { margin-left: auto; color: var(--mut); font-size: 11px; }
+
+/* ---------------- foldables and large screens (classes set by js/ui/fold.js) ---------------- */
+/* narrow cover screens: tighter spacing so everything fits */
+html.lay-narrow .device { padding-left: 10px; padding-right: 10px; gap: 6px; }
+html.lay-narrow .pname { font-size: 19px; }
+html.lay-narrow .bezel { padding: 9px 9px 22px; border-radius: 18px 18px 28px 18px; }
+html.lay-narrow .meters { gap: 4px 6px; padding: 6px 7px; }
+html.lay-narrow .meter { font-size: 11px; gap: 2px 4px; }
+html.lay-narrow .meter svg { width: 13px; height: 13px; }
+html.lay-narrow .dock { gap: 7px; }
+html.lay-narrow .btn { min-height: 58px; border-radius: 15px; font-size: 13px; }
+html.lay-narrow .btn svg { width: 22px; height: 22px; }
+
+/* unfolded inner screen, tablet or landscape: big game screen on the left, status and controls on the right */
+html.lay-wide body:not(.framed) .device {
+  max-width: 1180px; display: grid; gap: 12px 20px; align-content: center;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 340px);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "bezel top" "bezel meters" "bezel dock";
+  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px));
+}
+html.lay-wide body:not(.framed) .top { grid-area: top; }
+html.lay-wide body:not(.framed) .bezel { grid-area: bezel; align-self: center; }
+html.lay-wide body:not(.framed) .meters { grid-area: meters; }
+html.lay-wide body:not(.framed) .dock { grid-area: dock; align-self: end; margin-top: 0; }
+html.lay-wide body:not(.framed) .screen { max-height: none; width: min(100%, calc((100dvh - var(--safe-t) - var(--safe-b) - 58px) * 200 / 170)); }
+html.lay-wide .sheet { justify-content: flex-end; padding-right: max(18px, calc((100vw - 1180px) / 2 + 18px)); }
+html.lay-wide .sheet-card { max-width: min(520px, 46vw); border-radius: 22px 22px 0 0; }
+
+/* unfolded inner screen held upright: one wider column, game screen grows into the extra height */
+html.lay-big body:not(.framed) .device { max-width: 760px; }
+html.lay-big body:not(.framed) .screen { max-height: none; width: min(100%, calc((100dvh - var(--safe-t) - var(--safe-b) - 330px) * 200 / 170)); }
+html.lay-big .sheet-card { max-width: 640px; }
+
+/* half-folded, book posture (vertical hinge): one pane on each side of the fold */
+html.fold-book body:not(.framed) .device {
+  max-width: none; display: grid; align-content: center; padding-left: 0; padding-right: 0; row-gap: 12px;
+  grid-template-columns: calc(var(--seg-l) - 28px) calc(var(--seg-r) - 28px);
+  column-gap: calc(var(--hinge) + 28px); margin: 0 14px;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "bezel top" "bezel meters" "bezel dock";
+}
+html.fold-book body:not(.framed) .top { grid-area: top; }
+html.fold-book body:not(.framed) .bezel { grid-area: bezel; align-self: center; }
+html.fold-book body:not(.framed) .meters { grid-area: meters; }
+html.fold-book body:not(.framed) .dock { grid-area: dock; align-self: end; margin-top: 0; }
+html.fold-book body:not(.framed) .screen { max-height: none; width: min(100%, calc((100dvh - var(--safe-t) - var(--safe-b) - 58px) * 200 / 170)); }
+html.fold-book .sheet { justify-content: flex-end; }
+html.fold-book .sheet-card { max-width: var(--seg-r); }
+
+/* half-folded, tabletop / flex mode (horizontal hinge): game screen on the top half, controls on the bottom half */
+html.fold-table body:not(.framed) .device {
+  max-width: 760px; display: grid; column-gap: 0; row-gap: 0;
+  grid-template-columns: 1fr;
+  grid-template-rows: calc(var(--seg-t) - var(--safe-t) - 10px) var(--hinge) auto minmax(0, 1fr);
+  grid-template-areas: "bezel" "." "meters" "dock";
+}
+html.fold-table body:not(.framed) .top { display: none; }
+html.fold-table body:not(.framed) .bezel { grid-area: bezel; align-self: center; justify-self: center; margin-bottom: 8px; }
+html.fold-table body:not(.framed) .meters { grid-area: meters; margin: 10px 0 8px; }
+html.fold-table body:not(.framed) .dock { grid-area: dock; align-self: center; margin-top: 0; }
+html.fold-table body:not(.framed) .screen { max-height: none; height: calc(var(--seg-t) - var(--safe-t) - 10px - 46px); width: auto; }
+html.fold-table .sheet-card { max-height: calc(var(--seg-b) - 8px); }
