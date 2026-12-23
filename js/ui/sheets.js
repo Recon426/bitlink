@@ -295,6 +295,8 @@ export function settingsSheet(game) {
       : '<button class="cta" data-a="test">Open test mode</button>'}
     <div class="section">Start over</div>
     <button class="cta ghost" data-a="reset" style="color:#ff8a8a">Release partner and start over</button>
+    <div class="section">Screen</div>
+    <p>${(() => { const c = document.documentElement.classList, m = c.contains('fold-book') ? 'half-folded (book)' : c.contains('fold-table') ? 'half-folded (tabletop)' : c.contains('lay-wide') ? 'two-pane' : c.contains('lay-big') ? 'unfolded, single column' : c.contains('lay-narrow') ? 'narrow cover screen' : 'phone'; return `${innerWidth}×${innerHeight} · ${(devicePixelRatio || 1).toFixed(2)}x · layout: ${m}`; })()}. If the game doesn't fit your screen, send this line so the layout can be tuned for your phone.</p>
     <p style="margin-top:14px">Bitlink · original creatures and art generated in-app. Works offline once installed.</p>`, (b) => b.onclick = async (e) => {
     const ai = e.target.closest('[data-ai]')?.dataset.ai;
     if (ai) { sfx.tap(); s.settings.ai = ai; game.persist(); settingsSheet(game); return; }

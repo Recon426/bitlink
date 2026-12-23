@@ -27,7 +27,7 @@ h2, h3, .pix { font-family: 'Pixelify Sans', 'Chakra Petch', monospace; font-wei
 .xp i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .4s; }
 
 .bezel { position: relative; background: var(--ink); border-radius: 22px 22px 34px 22px; padding: 12px 12px 26px; box-shadow: inset 0 2px 0 rgba(255,255,255,.08), 0 6px 0 rgba(0,0,0,.18); flex: 0 0 auto; }
-.screen { position: relative; border-radius: 10px; overflow: hidden; background: var(--scr); aspect-ratio: 200 / 170; max-height: 52vh; margin: 0 auto; }
+.screen { position: relative; border-radius: 10px; overflow: hidden; background: var(--scr); aspect-ratio: 200 / 170; max-height: var(--screen-max, 52vh); margin: 0 auto; }
 #view { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
 .leds { position: absolute; left: 16px; right: 16px; bottom: 6px; display: flex; gap: 6px; align-items: center; }
 .leds i { width: 6px; height: 6px; border-radius: 50%; background: #3a3f4a; }
@@ -489,7 +489,7 @@ html.lay-wide .sheet-card { max-width: min(520px, 46vw); border-radius: 22px 22p
 
 /* unfolded inner screen held upright: one wider column, game screen grows into the extra height */
 html.lay-big body:not(.framed) .device { max-width: 760px; }
-html.lay-big body:not(.framed) .screen { max-height: none; width: min(100%, calc((100dvh - var(--safe-t) - var(--safe-b) - 330px) * 200 / 170)); }
+html.lay-big body:not(.framed) .screen { max-height: var(--screen-max, 60vh); }
 html.lay-big .sheet-card { max-width: 640px; }
 
 /* half-folded, book posture (vertical hinge): one pane on each side of the fold */

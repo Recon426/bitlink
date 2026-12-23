@@ -27,6 +27,22 @@ function segments() {
   return a.width && b.width ? [a, b] : null;
 }
 
+// Single-column layouts: give the game screen exactly the height left after the header, status meters and
+// controls, so nothing is pushed off the bottom on short or unusually shaped screens (e.g. the Galaxy Z Fold 8's
+// wide 10:16 cover screen) and the screen grows to use spare room. Re-measured whenever any of those change size.
+const $ = (id) => document.getElementById(id);
+function fitScreen() {
+  const dev = $('app'), scr = $('screen');
+  const columns = root.classList.contains('lay-wide') || root.classList.contains('fold-book') || root.classList.contains('fold-table');
+  if (!dev || !scr || columns || document.body.classList.contains('framed')) { root.style.removeProperty('--screen-max'); return; }
+  const cs = getComputedStyle(dev), gap = parseFloat(cs.rowGap) || 8;
+  const bezel = scr.closest('.bezel'), parts = [dev.querySelector('.top'), $('meters'), $('dock')].filter((e) => e && e.offsetParent !== null);
+  const used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parts.reduce((a, e) => a + e.offsetHeight, 0)
+    + (bezel ? bezel.offsetHeight - scr.offsetHeight : 0) + gap * parts.length + 4;
+  const avail = Math.max(110, Math.floor(dev.clientHeight - used));
+  if (root.style.getPropertyValue('--screen-max') !== avail + 'px') root.style.setProperty('--screen-max', avail + 'px');
+}
+
 let last = '';
 export function updateLayout() {
   const w = window.innerWidth, h = window.innerHeight, seg = segments();
@@ -53,6 +69,7 @@ export function updateLayout() {
   root.classList.toggle('lay-narrow', narrow);
   const key = [mode, wide, big, narrow, w, h].join();
   if (key !== last) { last = key; window.dispatchEvent(new CustomEvent('bitlink-layout', { detail: { mode, wide, big, narrow } })); }
+  fitScreen();
 }
 
 export function initFold() {
@@ -64,4 +81,9 @@ export function initFold() {
   window.visualViewport?.addEventListener('resize', soon);
   for (const m of MQS) m.addEventListener?.('change', soon);
   navigator.devicePosture?.addEventListener?.('change', soon);
+  // the dock and meters change height between modes (home, battle, menus): refit when they do
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => requestAnimationFrame(fitScreen));
+    for (const e of [$('app'), $('meters'), $('dock'), document.querySelector('#app .top')]) if (e) ro.observe(e);
+  }
 }
