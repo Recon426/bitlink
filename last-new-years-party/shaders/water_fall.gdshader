@@ -10,10 +10,10 @@ void fragment() {
 	float n = a.g * 0.6 + b.r * 0.55;
 	float edge = smoothstep(0.0, 0.22, UV.x) * smoothstep(1.0, 0.78, UV.x);
 	float brk = smoothstep(0.35, 1.0, v);
-	float al = smoothstep(0.30 + brk * 0.20, 0.72, n + (edge - 0.6) * 0.35) * mix(0.55, 0.85, brk) * smoothstep(0.0, 0.10, edge + 0.03);
+	float al = smoothstep(0.36 + brk * 0.20, 0.80, n + (edge - 0.6) * 0.35) * mix(0.34, 0.66, brk) * smoothstep(0.0, 0.10, edge + 0.03);
 	float white = smoothstep(0.52, 0.86, n + brk * 0.16);
 	vec3 nv = normalize(NORMAL + vec3((a.g - 0.5) * 1.3, (b.g - 0.5) * 0.9, 0.0)); if (!FRONT_FACING) nv = -nv;
 	float f = pow(1.0 - abs(dot(nv, VIEW)), 3.0);
-	ALBEDO = mix(vec3(0.36, 0.43, 0.41), vec3(0.88, 0.92, 0.91), white); ALPHA = clamp(al + f * 0.18 * edge, 0.0, 0.92);
+	ALBEDO = mix(vec3(0.36, 0.43, 0.41), vec3(0.72, 0.77, 0.77), white * 0.85); ALPHA = clamp(al + f * 0.18 * edge, 0.0, 0.92);
 	ROUGHNESS = mix(0.08, 0.5, white); SPECULAR = 0.6; NORMAL = nv; BACKLIGHT = vec3(0.35, 0.40, 0.38);
 }

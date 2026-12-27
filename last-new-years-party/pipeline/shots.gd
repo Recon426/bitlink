@@ -45,6 +45,7 @@ func _studio() -> void:
 
 func _run() -> void:
 	if opt.has("fast"): await _fast()
+	RenderingServer.environment_set_sdfgi_frames_to_converge(RenderingServer.ENV_SDFGI_CONVERGE_IN_5_FRAMES)      # stills are taken after a few frames
 	var t0 := Time.get_ticks_msec()
 	for sh in shots:
 		var p: PackedStringArray = sh.split(":")

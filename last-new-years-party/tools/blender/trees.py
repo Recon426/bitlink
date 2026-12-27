@@ -88,23 +88,32 @@ def bush(name, seed, cell, h, n):
                 if i > 0: q = r.random() * 6.28; ld = (d * .6 + Vector((math.cos(q), math.sin(q), r.uniform(-.2, .5)))).normalized(); card(l, p, ld, ld.cross(Vector((r.uniform(-.6, .6), r.uniform(-.6, .6), 1))).normalized(), r.uniform(.34, .58) * h / 1.4, cell, (.8, min(1, .25 + p.z / h * .8), r.random(), r.random()))
         w.tube("bark_maple", pts, [.018 * (1 - i / 8) + .003 for i in range(8)], 5, cap=False)
     l.center = Vector((0, 0, h * .35)); return [w, l]
-def grass(name, seed, n, rad, h0, h1):
+def grass(name, seed, n, rad, h0, h1, thick=1):
     """geometric blades: smooth silhouettes close up, no overdraw"""
     r = random.Random(seed); m = Mesh(name)
     for _ in range(n):
-        a, q = r.random() * 6.28, rad * math.sqrt(r.random()); b = Vector((math.cos(a) * q, math.sin(a) * q, -.02)); h = r.uniform(h0, h1) * (1 - .35 * q / rad); az = a + r.gauss(0, .9); d = Vector((math.cos(az), math.sin(az), 0)); s = Vector((-d.y, d.x, 0)); ln = h * r.uniform(.12, .75); w = r.uniform(.0035, .0075); V = []; hue = r.random()
+        a, q = r.random() * 6.28, rad * math.sqrt(r.random()); b = Vector((math.cos(a) * q, math.sin(a) * q, -.02)); h = r.uniform(h0, h1) * (1 - .35 * q / rad); az = a + r.gauss(0, .9); d = Vector((math.cos(az), math.sin(az), 0)); s = Vector((-d.y, d.x, 0)); ln = h * r.uniform(.12, .75); w = r.uniform(.0035, .0075) * thick; V = []; hue = r.random()
         for i in range(4): t = i / 3; c = b + d * ln * t * t + Vector((0, 0, h * t * (1 - .22 * (ln / h) * t))); V += [c - s * w * (1 - t ** 1.6), c + s * w * (1 - t ** 1.6)] if i < 3 else [c]
-        m.add("grass_blade", V, [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 6]], [[(0, 0), (1, 0), (1, .33), (0, .33)], [(0, .33), (1, .33), (1, .66), (0, .66)], [(0, .66), (1, .66), (.5, 1)]], (1, .5, r.random(), hue))
+        m.add("grass_blade", V, [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 6]], [[(0, 0), (1, 0), (1, .33), (0, .33)], [(0, .33), (1, .33), (1, .66), (0, .66)], [(0, .66), (1, .66), (.5, 1)]], ((math.atan2(s.y, s.x) / 6.28318) % 1, .5, r.random(), hue))   # r: blade side direction, used to widen far blades
     m.center = Vector((0, 0, -1.2)); return m
 def tuft(name, seed, cell, h, k=3):
     r = random.Random(seed); m = Mesh(name)
     for i in range(k): a = i / k * 3.14 + r.uniform(-.2, .2); s = Vector((math.cos(a), math.sin(a), 0)); card(m, Vector((r.uniform(-.06, .06), r.uniform(-.06, .06), -.03)), (Vector((0, 0, 1)) + s.cross(Vector((0, 0, 1))) * r.uniform(-.2, .2)).normalized(), s, h * r.uniform(.85, 1.1), cell, (1, .75, r.random(), r.random()), bow=.10)
     m.center = Vector((0, 0, -1)); return m
-def leafscrap(name, seed):
-    m = Mesh(name); r = random.Random(seed)                        # single fallen leaf, curled
-    pts = [(math.sin(t) * .5 * math.sin(min(t, 3.1)) ** .4 * .62, -math.cos(t) * .5) for t in np.linspace(0.02, 3.12, 7)]; V = [Vector((x * s, y, .10 * abs(x) * r.uniform(.6, 2) + .12 * y * y)) * .085 for s in (1, -1) for x, y in pts] + [Vector((0, y, .10 * y * y)) * .085 for _, y in pts]; F = []
-    for i in range(6): F += [[14 + i, i, i + 1, 15 + i], [14 + i, 15 + i, 8 + i, 7 + i]]
-    m.add("fallen_leaf", V, F, [[(V[i].x * 6 + .5, V[i].y * 6 + .5) for i in f] for f in F], (1, 1, 0, 0)); m.center = Vector((0, 0, -1)); return m
+def leafscrap(name, seed, kind):
+    """single fallen leaf, cut to an oak or maple outline and curled"""
+    m = Mesh(name); r = random.Random(seed); S = .092
+    if kind == "oak":
+        T = [i / 11 for i in range(12)]; W = [max(.012, (.10 + .15 * t) * math.sin(math.pi * min(1, .04 + t ** .85 * .96)) ** .6 * (1 + .38 * math.sin(t * 29 - 1.0))) for t in T]; f = lambda x, y: Vector((x, y - .5, .55 * abs(x) ** 1.3 + .18 * (y - .5) ** 2 + .05 * math.sin(y * 7))) * S * 1.15
+        V = [f(-w, t) for w, t in zip(W, T)] + [f(0, t) for t in T] + [f(w, t) for w, t in zip(W, T)]; UVS = [(.5 - w, t) for w, t in zip(W, T)] + [(.5, t) for t in T] + [(.5 + w, t) for w, t in zip(W, T)]; F = [q for i in range(11) for q in ([i, 12 + i, 13 + i, 1 + i], [12 + i, 24 + i, 25 + i, 13 + i])]
+    else:
+        O = [(0, -.5), (.05, -.16)]
+        for lobe, L in ((2.0, .40), (1.0, .56), (0, .64)): 
+            for o, q in ((.42, .52), (.17, .72), (0, 1.0), (-.17, .72), (-.42, .50)): 
+                if lobe == 0 and o < 0: continue
+                O.append((math.sin(lobe + o) * L * q, math.cos(lobe + o) * L * q))
+        O += [(-x, y) for x, y in O[::-1][1:-1]]; f = lambda x, y: Vector((x, y, .30 * (x * x + y * y) + .10 * math.sin(x * 9) * abs(y))) * S * 1.2; V = [f(x, y) for x, y in O] + [f(0, 0)]; UVS = [(x + .5, y + .5) for x, y in O] + [(.5, .5)]; n = len(O); F = [[n, (i + 1) % n, i] for i in range(n)]
+    m.add("fallen_leaf", V, F, [[UVS[i] for i in q] for q in F], (1, 1, 0, 0)); m.center = Vector((0, 0, -1)); return m
 def out(name, ms):
     reset(); n = 0
     for m in ms:
@@ -112,6 +121,6 @@ def out(name, ms):
         if hasattr(m, "center"): puff(ob, m.center, .75 if "grass" not in m.name and "tuft" not in m.name else .85)
     export_scene(name); print(f"{name}.glb tris={n}", {m.name: sum(len(f) - 2 for f in m.F) for m in ms})
 if __name__ == "__main__":
-    for t in T: out("tree_" + t.name, t.meshes())
+    if len(sys.argv) < 2: [out("tree_" + t.name, t.meshes()) for t in T]
     out("bushes", bush("bush_a", 1, 2, 1.5, 11) + bush("bush_b", 2, 0, 1.9, 12) + bush("bush_c", 3, 2, .9, 10))
-    out("ground_plants", [grass("grass_a", 1, 44, .30, .22, .55), grass("grass_b", 2, 40, .30, .38, .92), grass("grass_c", 3, 34, .24, .08, .24), tuft("tuft_green", 4, 5, .62), tuft("tuft_dry", 5, 6, .85), leafscrap("leaf_a", 1), leafscrap("leaf_b", 2)])
+    out("ground_plants", [grass("grass_a", 1, 44, .30, .22, .55), grass("grass_b", 2, 40, .30, .38, .92), grass("grass_c", 3, 34, .24, .08, .24), grass("grass_a_far", 1, 13, .30, .24, .55, 2.3), grass("grass_b_far", 2, 13, .30, .40, .92, 2.3), tuft("tuft_green", 4, 5, .62), tuft("tuft_dry", 5, 6, .85), leafscrap("leaf_a", 1, "oak"), leafscrap("leaf_b", 2, "maple")])

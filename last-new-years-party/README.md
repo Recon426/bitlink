@@ -39,7 +39,7 @@ Nothing is explained in words. The clock over the fireplace, the calendar in the
 
 | Technique | Where |
 |---|---|
-| Recursive trees | `tools/blender/trees.py` (`Tree.grow`), leaf cards near and thinned cards beyond 30 m |
+| Recursive trees | `tools/blender/trees.py` (`Tree.grow`), leaf cards near and thinned cards beyond 24 m |
 | Alpha-masked foliage, backlighting, wind | `shaders/foliage.gdshader`, `leaf_geo.gdshader`, `grass.gdshader`, `wind.gdshaderinc` |
 | Procedural PBR, triplanar, height blending, vertex painting, edge wear, moss, dirt | `shaders/surface_body.gdshaderinc`, `surface_tri.gdshader`, `wall.gdshader`, `terrain.gdshader` |
 | PCSS soft shadows | sun with an angular size (0.7 degrees), so penumbrae widen with distance |

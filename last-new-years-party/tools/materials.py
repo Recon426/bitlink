@@ -43,7 +43,7 @@ surf("bark", "bark", base_scale=.9, moss=.9, dirt=.2, variation=.2, normal_stren
 wall("wallpaper_living", "wallpaper_living", base_scale=.75, paper=1, tint=(.86, .80, .70)); wall("wallpaper_dining", "wallpaper_dining", base_scale=.95, paper=1, tint=(.95, 1, .95)); wall("wallpaper_kid", "wallpaper_kid", base_scale=.8, paper=1)
 for n, t in (("hall", (.86, .80, .66)), ("master", (.70, .72, .70)), ("kitchen", (.86, .79, .55)), ("garage", (.80, .78, .73))): wall("paint_" + n, "paint", tint=t, base_scale=.6)
 wall("ceiling", "plaster", tint=(.95, .94, .9), base_scale=.45, peel=.6); wall("tile_wall", "tile_wall", base_scale=.75, peel=.66, hole=.95)
-write("glass_dirty", "glass", {}); write("glass_bottle", "glass", {}, tint=(.10, .22, .09), film=.4); write("glass_clear", "glass", {}, tint=(.75, .80, .78), film=.28); write("glass_car", "glass", {}, tint=(.40, .46, .43), film=.62)
+write("glass_dirty", "glass", {}); write("glass_bottle", "glass", {}, tint=(.10, .22, .09), film=.4); write("glass_clear", "glass", {}, tint=(.75, .80, .78), film=.28); write("glass_car", "glass", {}, tint=(.40, .46, .43), film=.30)
 # remains and clothing
 surf("bone", "stone", under="dirt", kind="surface_tri", tint=(.93, .86, .70), under_tint=(1.5, 1.3, 1.0), base_scale=2.2, under_scale=1.5, wear=.5, edge_wear=0, dirt=1.1, moss=.12, normal_strength=.45, variation=.1)
 surf("tooth", "paint", kind="surface_tri", tint=(.86, .79, .62), base_scale=3, dirt=.9, normal_strength=.3)

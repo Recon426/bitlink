@@ -454,7 +454,7 @@ def door(name, hinge, ang, w=.86, h=2.04, mat="door_paint", panels=((.12, .42), 
     c = T @ Vector((w / 2, 0, h / 2)); 
     if fallen is None: coll(c, (w, .05, h), (0, 0, ang))
 door("front", (-1.32, -5.98, .012), 63, w=.94, mat="door_front")
-door("master", (-5.42, 1.68, .012), 105, w=.84); door("bed2", (-3.58, 1.68, .012), 38, w=.84); door("bath", (.83, 1.7, .01), 98, w=.8)
+door("master", (-5.42, 1.68, .012), 105, w=.84); door("bed2", (-3.58, 1.68, .012), 74, w=.84); door("bath", (.83, 1.7, .01), 98, w=.8)
 door("garagedoor", (7.02, 1.25, .01), 180 + 20, w=.8, mat="door_paint")
 # sliding patio door panels: one shut and smashed, one off its track
 pm = M("patio_door"); w = Wall.__new__(Wall); w.ext = 1; w.P = lambda u, d, z: Vector((u, 6 + d, z)); w.t = .16

@@ -24,13 +24,13 @@ void fragment() {
 	// two half-period phases, cross-faded, so the texture is dragged along the current without stretching
 	float t = TIME * flow_speed, p0 = fract(t), p1 = fract(t + 0.5), w = abs(1.0 - 2.0 * p0);
 	vec2 q0 = lp.xz * 0.55 - flow * p0 * 0.30, q1 = lp.xz * 0.55 - flow * p1 * 0.30 + 0.37;
-	vec2 g = mix(slope(q0), slope(q1), w) * (0.035 + 0.05 * length(flow));
+	vec2 g = mix(slope(q0), slope(q1), w) * (0.018 + 0.032 * length(flow));
 	float ringfoam = 0.0;
 	for (int i = 0; i < 10; i++) {                                // expanding capillary rings
 		vec2 d = lp.xz - impacts[i]; float r = length(d) + 1e-4;
 		float a = exp(-r * 3.4) * smoothstep(0.02, 0.10, r);
 		float ph = r * 74.0 - TIME * 11.0 + float(i) * 2.1;
-		g += d / r * cos(ph) * a * 0.30; ringfoam += exp(-r * r * 90.0);
+		g += d / r * cos(ph) * a * 0.20; ringfoam += exp(-r * r * 90.0);
 	}
 	vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
 	vec3 nv = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);

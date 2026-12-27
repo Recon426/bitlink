@@ -9,7 +9,7 @@ CONV = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))
 def put(sp, p, s=1.0, yaw=None, n=None, tilt=.06, cu=None, sz=None):
     yaw = r.random() * 6.2832 if yaw is None else yaw; up = (Vector(n) if n else Vector((0, 0, 1))) + Vector((r.gauss(0, tilt), r.gauss(0, tilt), 0)); up.normalize(); R = (Vector((0, 0, 1)).rotation_difference(up)).to_matrix() @ Matrix.Rotation(yaw, 3, 'Z'); M = CONV @ R @ CONV.transposed(); q = CONV @ Vector(p); k = (s, s if sz is None else sz, s); cu = cu or (r.random(), r.random(), r.random(), r.random()); b = []
     for i in range(3): b += [M[i][0] * k[0], M[i][1] * k[1], M[i][2] * k[2], q[i]]
-    C_ = CELL if sp[:5] in ("grass", "leaf_", "tuft_") else CELL * 2; B.setdefault((sp, int(p[0] // C_), int(p[1] // C_)), []).append(b + list(cu))
+    C_ = 9.0 if sp[:5] == "grass" else CELL if sp[:5] in ("leaf_", "tuft_") else CELL * 2; B.setdefault((sp, int(p[0] // C_), int(p[1] // C_)), []).append(b + list(cu))
 def rect(x, y, a, b, c, d, m=0): return a - m < x < c + m and b - m < y < d + m
 def carhit(x, y, m=0):
     for n, (cx, cy, _, a, *_r) in L["cars"].items():

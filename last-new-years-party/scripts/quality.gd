@@ -58,6 +58,7 @@ func apply(l: int) -> void:
 		if g is MultiMeshInstance3D and g.multimesh:
 			g.multimesh.visible_instance_count = int(g.multimesh.instance_count * [0.4, 0.65, 1.0, 1.0][l])
 			if g.has_meta("range"): g.visibility_range_end = g.get_meta("range") * [0.6, 0.8, 1.0, 1.35][l]
+			if g.has_meta("begin"): g.visibility_range_begin = g.get_meta("begin") * [0.6, 0.8, 1.0, 1.35][l]
 	for p in get_tree().get_nodes_in_group("particles"): if p is GPUParticles3D: p.amount_ratio = [0.35, 0.6, 1.0, 1.0][l]
 	changed.emit(l)
 	if title: title.text = "Graphics: " + NAMES[l]
