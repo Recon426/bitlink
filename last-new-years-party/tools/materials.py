@@ -17,7 +17,7 @@ def wall(name, base, **p):
     write(name, "wall", dict(base_a=base + "_a", base_n=base + "_n", under_a="plaster_a", under_n="plaster_n"), **p)
 W = (1, 1, 1)
 # architecture
-surf("siding", "paint", tint=(.83, .80, .68), wear=1.35, edge_wear=.8, moss=.75, dirt=.7, base_scale=.9, under_scale=.9, variation=.14)
+surf("siding", "paint", tint=(.80, .765, .65), under_tint=(1.55, 1.45, 1.30), wear=.86, edge_wear=.8, moss=.75, dirt=.7, base_scale=.9, under_scale=.9, variation=.14)
 surf("trim", "paint", tint=(.93, .91, .85), wear=.8, edge_wear=.9, moss=.12, dirt=.6, base_scale=1.1, under_scale=1.1)
 surf("shutter", "paint", tint=(.23, .33, .29), wear=.9, edge_wear=1.1, moss=.2, dirt=.6)
 surf("door_front", "paint", tint=(.50, .13, .11), wear=.75, edge_wear=1.1, dirt=.55, base_scale=.9)
@@ -37,10 +37,10 @@ surf("tile_floor", "tile_floor", base_scale=.6, dirt=1.0, moss=.25); surf("lino"
 surf("carpet_master", "carpet", tint=(.62, .56, .50), base_scale=.6, dirt=.9, moss=.9); surf("carpet_kid", "carpet", tint=(.38, .46, .58), base_scale=.6, dirt=.95, moss=.25)
 surf("drywall_chunk", "plaster", tint=(.86, .83, .78), base_scale=1.4, dirt=.7, moss=.35)
 surf("metal_rust", "rust", kind="surface_tri", base_scale=1.6, metal=.35, dirt=.3, moss=.15)
-surf("garage_metal", "paint", under="rust", tint=(.80, .78, .70), base_scale=.8, under_scale=1.2, wear=.95, edge_wear=.8, dirt=.7, moss=.35)
+surf("garage_metal", "paint", under="rust", tint=(.80, .78, .70), base_scale=.8, under_scale=1.2, wear=.72, edge_wear=.8, dirt=.7, moss=.35)
 surf("alu", "carpaint", under="lichen", tint=(.62, .62, .60), metal=.7, wear=.35, dirt=.7, rough_mul=1.1); surf("brass", "carpaint", under="rust", tint=(.70, .52, .25), metal=.85, wear=.5, dirt=.7)
 surf("bark", "bark", base_scale=.9, moss=.9, dirt=.2, variation=.2, normal_strength=1.6); surf("asphalt", "asphalt", under="dirt", kind="surface_tri", base_scale=.42, under_scale=.5, wear=.8, moss=1.0, dirt=.5)
-wall("wallpaper_living", "wallpaper_living", base_scale=.75, paper=1); wall("wallpaper_dining", "wallpaper_dining", base_scale=.95, paper=1, tint=(.95, 1, .95)); wall("wallpaper_kid", "wallpaper_kid", base_scale=.8, paper=1)
+wall("wallpaper_living", "wallpaper_living", base_scale=.75, paper=1, tint=(.86, .80, .70)); wall("wallpaper_dining", "wallpaper_dining", base_scale=.95, paper=1, tint=(.95, 1, .95)); wall("wallpaper_kid", "wallpaper_kid", base_scale=.8, paper=1)
 for n, t in (("hall", (.86, .80, .66)), ("master", (.70, .72, .70)), ("kitchen", (.86, .79, .55)), ("garage", (.80, .78, .73))): wall("paint_" + n, "paint", tint=t, base_scale=.6)
 wall("ceiling", "plaster", tint=(.95, .94, .9), base_scale=.45, peel=.6); wall("tile_wall", "tile_wall", base_scale=.75, peel=.66, hole=.95)
 write("glass_dirty", "glass", {}); write("glass_bottle", "glass", {}, tint=(.10, .22, .09), film=.4); write("glass_clear", "glass", {}, tint=(.75, .80, .78), film=.28); write("glass_car", "glass", {}, tint=(.40, .46, .43), film=.62)
@@ -74,7 +74,27 @@ surf("crt_glass", "carpaint", under="dirt", tint=(.055, .062, .058), base_scale=
 # fountain
 write("stone_wet", "stone_wet", dict(base_a="stone_a", base_n="stone_n", under_a="lichen_a", under_n="lichen_n", moss_a="moss_a", moss_n="moss_n"), base_scale=.7, under_scale=1.1, wear=.9, moss=.55, dirt=.4, normal_strength=1.4)
 write("water_basin", "water_basin", dict(flow_map="basin_flow")); write("water_bowl", "water_bowl", {}); write("water_fall", "water_fall", {})
+# vegetation and grounds
+surf("bark_oak", "scan_oak", kind="surface", base_scale=.55, moss=.95, dirt=.1, variation=.12, normal_strength=1.5); surf("bark_maple", "scan_maple", kind="surface", base_scale=.55, moss=.75, dirt=.1, variation=.12, normal_strength=1.4)
+F = dict(leaf_a="foliage_a", leaf_n="foliage_n")
+write("foliage", "foliage", F, tint=(.92, .92, .92)); write("ivy", "foliage", F, ivy=1.0, sway=0.0, flutter=.006, cutoff=.4, tint=(.88, .92, .88)); write("grass_blade", "grass", {}); write("fallen_leaf", "fallen_leaf", {})
+surf("vine_stem", "scan_maple", base_scale=2, moss=.3, dirt=.2, tint=(.8, .72, .62)); surf("asphalt", "scan_asphalt", under="scan_ground", kind="surface_tri", base_scale=.33, under_scale=.45, wear=.85, moss=1.0, dirt=.45)
+write("terrain", "terrain", dict(soil_a="scan_ground_a", soil_n="scan_ground_n", leaf_a="scan_leaves_a", leaf_n="scan_leaves_n", moss_a="moss_a", moss_n="moss_n")); write("water_rill", "water_rill", {})
+surf("enamel", "paint", under="rust", tint=(.90, .89, .84), base_scale=1.1, under_scale=1.4, wear=.55, edge_wear=.9, dirt=.75, moss=.08, rough_mul=.55); surf("bath_scum", "dirt", under="moss", tint=(.20, .19, .12), wear=.5, moss=.7, rough_mul=.25); surf("steel_sink", "carpaint", under="rust", tint=(.55, .55, .54), metal=.85, wear=.6, dirt=.8, rough_mul=1.6)
+surf("cabinet", "wood_dark", under="wood_weathered", tint=(1.45, 1.15, .85), base_scale=1.3, wear=.45, edge_wear=.7, dirt=.8, moss=.05); surf("laminate", "paint", under="plywood" if False else "wood_raw", tint=(.72, .62, .47), base_scale=1.2, wear=.3, edge_wear=.8, dirt=.9, rough_mul=.7)
+surf("mirror", "carpaint", under="dirt", tint=(.80, .82, .82), metal=.95, wear=.6, dirt=.55, rough_mul=.35); surf("road_paint", "paint", under="scan_asphalt", tint=(.78, .62, .22), wear=1.25, dirt=.7, moss=.3)
+def drapery(n, base, tint, **p): write(n, "cloth", dict(base_a=base, base_n="fabric_n"), tint=tint, **p)
+drapery("curtain_red", "fabric_a", (.36, .10, .085)); drapery("curtain_cream", "fabric_a", (.66, .59, .44)); drapery("curtain_plastic", "fabric_a", (.70, .74, .70)); drapery("quilt", "wallpaper_kid_a", (.85, .85, .9), decay=.8); drapery("rug", "wallpaper_living_a", (.62, .26, .20), decay=.85); write("confetti", "confetti", {})
 import json
 imp = json.load(open(os.path.join(OUT, "../generated/fountain_impacts.json"))); f = OUT + "/water_basin.tres"
 open(f, "a").write("shader_parameter/impacts = PackedVector2Array(%s)\n" % ", ".join("%g, %g" % (x, -y) for x, y in imp))
 print(len(os.listdir(OUT)), "materials")
+
+import re                                                               # overrides for library assets
+def ph(name, **p):
+    f = f"{OUT}/ph_{name}.tres"
+    if not os.path.exists(f): return
+    t = open(f).read()
+    for k, v in p.items(): t = re.sub(rf"shader_parameter/{k} = .*\n", "", t) + f"shader_parameter/{k} = {fmt(v)}\n"
+    open(f, "w").write(t)
+ph("CoffeeTable_01", tint=(1.0, .60, .42))

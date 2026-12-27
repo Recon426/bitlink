@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://shaders/foliage.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://assets/textures/foliage_a.webp" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/textures/foliage_n.webp" id="t1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("s")
+shader_parameter/leaf_a = ExtResource("t0")
+shader_parameter/leaf_n = ExtResource("t1")
+shader_parameter/tint = Color(0.92, 0.92, 0.92, 1)

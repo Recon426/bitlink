@@ -15,3 +15,4 @@ shader_parameter/under_a = ExtResource("t2")
 shader_parameter/under_n = ExtResource("t3")
 shader_parameter/base_scale = 0.75
 shader_parameter/paper = 1.0
+shader_parameter/tint = Color(0.86, 0.8, 0.7, 1)

@@ -1,13 +1,15 @@
 extends Node3D
 ## Mirrored-camera reflection for the basin. Runs only when the water is near and in view, on Medium and up.
-@export var water: MeshInstance3D
+@export var water_scene: Node3D
 @export var max_distance := 16.0
+var water: MeshInstance3D
 var vp := SubViewport.new()
 var cam := Camera3D.new()
 var mat: ShaderMaterial
 var on := false
 
 func _ready() -> void:
+	water = water_scene.find_child("water_basin", true, false)
 	vp.own_world_3d = false; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	vp.positional_shadow_atlas_size = 0; vp.mesh_lod_threshold = 6.0; vp.msaa_3d = Viewport.MSAA_DISABLED; vp.use_taa = false
 	add_child(vp); vp.add_child(cam)

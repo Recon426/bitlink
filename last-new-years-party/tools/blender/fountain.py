@@ -93,6 +93,7 @@ sk = [(.012, 2.285), (.034, 2.29), (.056, 2.265), (.090, 2.20), (.115, 2.10), (.
 fall.lathe("water_fall", sk[::-1], sides=36, uvs=None)
 def clearhi(): pass
 if __name__ == "__main__":
+    _T = Matrix.Translation((2.7, -1.9, .02)) @ rot(8, 0, 40).to_4x4(); br.V = [_T @ v for v in br.V]
     export("fountain", [ba, st, wet, br]); export("fountain_water", [wa, wb, fall]); json.dump(IMP, open(OUT + "/fountain_impacts.json", "w")); print(IMP)
     # flow map: velocity field of the basin (RG), foam likelihood (B), depth (A)
     from PIL import Image

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://shaders/aged.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://assets/polyhaven/ph_vintage_grandfather_clock_01_1_a.webp" id="a"]
+[ext_resource type="Texture2D" path="res://assets/polyhaven/ph_vintage_grandfather_clock_01_1_n.webp" id="n"]
+[ext_resource type="Texture2D" path="res://assets/textures/moss_a.webp" id="m"]
+[ext_resource type="Texture2D" path="res://assets/textures/moss_n.webp" id="o"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/base_a = ExtResource("a")
+shader_parameter/base_n = ExtResource("n")
+shader_parameter/moss_a = ExtResource("m")
+shader_parameter/moss_n = ExtResource("o")
+shader_parameter/moss = 0.12
+shader_parameter/dust = 0.8

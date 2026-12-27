@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://shaders/leaf_geo.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://assets/polyhaven/ph_shrub_03_a.webp" id="a"]
+[ext_resource type="Texture2D" path="res://assets/polyhaven/ph_shrub_03_n.webp" id="n"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/base_a = ExtResource("a")
+shader_parameter/base_n = ExtResource("n")

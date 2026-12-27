@@ -1,0 +1,1062 @@
+{
+"sofa_03": {
+"sofa_03": [
+2.731,
+0.925,
+1.118,
+0.001
+]
+},
+"ArmChair_01": {
+"ArmChair_01": [
+0.848,
+0.766,
+1.065,
+-0.0
+]
+},
+"mid_century_lounge_chair": {
+"mid_century_lounge_chair": [
+1.009,
+1.19,
+1.169,
+-0.0
+]
+},
+"Sofa_01": {
+"Sofa_01": [
+1.571,
+0.658,
+0.797,
+-0.001
+]
+},
+"CoffeeTable_01": {
+"CoffeeTable_01": [
+1.54,
+0.973,
+0.523,
+0.002
+]
+},
+"side_table_01": {
+"side_table_01": [
+0.55,
+0.45,
+0.551,
+-0.002
+]
+},
+"dining_table": {
+"dining_table": [
+2.256,
+1.39,
+0.877,
+-0.004
+]
+},
+"dining_chair_02": {
+"dining_chair_02": [
+0.434,
+0.576,
+0.973,
+0.001
+]
+},
+"vintage_grandfather_clock_01": {
+"vintage_grandfather_clock_01": [
+0.626,
+0.427,
+2.191,
+-0.0
+]
+},
+"wooden_bookshelf_worn": {
+"wooden_bookshelf_worn": [
+1.374,
+0.581,
+2.063,
+-0.0
+]
+},
+"vintage_wooden_drawer_01": {
+"vintage_wooden_drawer_01": [
+1.715,
+1.007,
+1.091,
+-0.001
+]
+},
+"old_bed_frame": {
+"old_bed_frame": [
+0.905,
+2.002,
+1.201,
+0.0
+]
+},
+"GothicBed_01": {
+"GothicBed_01": [
+1.494,
+2.04,
+1.534,
+-0.0
+]
+},
+"painted_wooden_nightstand": {
+"painted_wooden_nightstand": [
+0.505,
+0.509,
+0.616,
+-0.0
+]
+},
+"Television_01": {
+"Television_01": [
+0.6,
+0.471,
+0.457,
+-0.0
+]
+},
+"electric_stove": {
+"electric_stove": [
+0.503,
+0.648,
+0.859,
+0.0
+]
+},
+"vintage_microwave": {
+"vintage_microwave": [
+1.074,
+0.746,
+0.526,
+-0.0
+]
+},
+"boombox": {
+"boombox": [
+0.724,
+0.186,
+0.47,
+0.0
+]
+},
+"cassette_player": {
+"cassette_player": [
+0.129,
+0.049,
+0.237,
+-0.111
+]
+},
+"gamepad": {
+"gamepad": [
+0.404,
+0.435,
+0.019,
+-0.001
+]
+},
+"ornate_mirror_01": {
+"ornate_mirror_01": [
+0.486,
+0.026,
+0.744,
+-0.411
+]
+},
+"ceiling_fan": {
+"ceiling_fan": [
+1.463,
+1.463,
+0.516,
+-0.516
+]
+},
+"covered_car": {
+"covered_car": [
+1.789,
+4.38,
+1.411,
+0.0
+]
+},
+"throw_pillows_01": {
+"throw_pillows_01_pillow01": [
+0.572,
+0.427,
+0.45,
+-0.002
+],
+"throw_pillows_01_pillow02": [
+0.502,
+0.33,
+0.443,
+-0.001
+]
+},
+"metal_tool_chest": {
+"metal_tool_chest": [
+0.685,
+0.407,
+0.652,
+0.001
+]
+},
+"old_tyre": {
+"old_tyre": [
+0.6,
+0.165,
+0.6,
+-0.3
+]
+},
+"cardboard_box_01": {
+"cardboard_box_01": [
+0.387,
+0.516,
+0.342,
+-0.007
+]
+},
+"metal_trash_can": {
+"metal_trash_can": [
+0.773,
+0.549,
+0.906,
+0.0
+]
+},
+"trashbag": {
+"trashbag": [
+0.528,
+0.463,
+0.575,
+-0.001
+]
+},
+"fire_hydrant": {
+"fire_hydrant": [
+0.275,
+0.318,
+0.799,
+-0.0
+]
+},
+"garden_gnome": {
+"garden_gnome": [
+0.258,
+0.21,
+0.599,
+-0.0
+]
+},
+"painted_wooden_bench": {
+"painted_wooden_bench": [
+1.165,
+0.497,
+0.889,
+-0.0
+]
+},
+"plastic_monobloc_chair_01": {
+"plastic_monobloc_chair_01": [
+0.642,
+0.628,
+0.88,
+-0.0
+]
+},
+"watering_can_metal_01": {
+"watering_can_metal_01": [
+0.191,
+0.452,
+0.197,
+-0.001
+]
+},
+"rusted_spade_01": {
+"rusted_spade_01": [
+0.168,
+0.046,
+1.101,
+-0.503
+]
+},
+"american_football": {
+"american_football": [
+0.453,
+0.256,
+0.256,
+-0.129
+]
+},
+"rubber_duck_toy": {
+"rubber_duck_toy": [
+0.214,
+0.3,
+0.286,
+-0.0
+]
+},
+"book_encyclopedia_set_01": {
+"book_encyclopedia_set_01_book01": [
+0.039,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book02": [
+0.028,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book03": [
+0.023,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book04": [
+0.025,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book05": [
+0.019,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book06": [
+0.018,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book07": [
+0.024,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book08": [
+0.022,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book09": [
+0.022,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book10": [
+0.022,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book11": [
+0.018,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book12": [
+0.023,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book13": [
+0.037,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book14": [
+0.033,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book15": [
+0.035,
+0.163,
+0.237,
+0.0
+],
+"book_encyclopedia_set_01_book16": [
+0.025,
+0.163,
+0.237,
+-0.0
+],
+"book_encyclopedia_set_01_book17": [
+0.036,
+0.163,
+0.237,
+-0.0
+],
+"book_encyclopedia_set_01_book18": [
+0.022,
+0.163,
+0.237,
+-0.0
+],
+"book_encyclopedia_set_01_book19": [
+0.019,
+0.163,
+0.237,
+-0.0
+],
+"book_encyclopedia_set_01_book20": [
+0.024,
+0.163,
+0.237,
+-0.0
+]
+},
+"potted_plant_01": {
+"potted_plant_01": [
+0.587,
+0.634,
+1.35,
+-0.014
+]
+},
+"alarm_clock_01": {
+"alarm_clock_01": [
+0.132,
+0.067,
+0.174,
+-0.001
+]
+},
+"vintage_suitcase": {
+"vintage_suitcase": [
+0.694,
+0.239,
+0.568,
+-0.0
+]
+},
+"wicker_basket_01": {
+"wicker_basket_01": [
+0.383,
+0.295,
+0.117,
+-0.001
+]
+},
+"ladder_sectioned_01": {
+"ladder_sectioned_01": [
+0.662,
+0.178,
+2.135,
+-0.0
+]
+},
+"plastic_bottle_gallon": {
+"plastic_bottle_gallon": [
+0.166,
+0.126,
+0.274,
+-0.0
+]
+},
+"wooden_picnic_table": {
+"wooden_picnic_table": [
+2.241,
+3.022,
+0.746,
+-0.0
+]
+},
+"garden_hose_wall_mounted_01": {
+"garden_hose_wall_mounted_01": [
+0.467,
+0.25,
+0.557,
+-0.302
+]
+},
+"planter_box_01": {
+"planter_box_01": [
+0.913,
+0.414,
+0.425,
+0.0
+]
+},
+"pot_enamel_01": {
+"pot_enamel_01": [
+0.263,
+0.18,
+0.178,
+0.0
+]
+},
+"brass_pan_01": {
+"brass_pan_01": [
+0.191,
+0.45,
+0.053,
+0.0
+]
+},
+"wooden_bowl_01": {
+"wooden_bowl_01": [
+0.313,
+0.309,
+0.094,
+0.001
+]
+},
+"wooden_broom": {
+"wooden_broom": [
+0.49,
+0.113,
+1.454,
+-0.122
+]
+},
+"fern_02": {
+"fern_02_a": [
+0.552,
+0.613,
+0.287,
+-0.029
+],
+"fern_02_b": [
+0.99,
+0.895,
+0.428,
+-0.031
+],
+"fern_02_c": [
+0.875,
+0.765,
+0.349,
+-0.029
+],
+"fern_02_d": [
+0.573,
+0.593,
+0.213,
+-0.014
+]
+},
+"dandelion_01": {
+"dandelion_01_a_LOD0": [
+0.222,
+0.257,
+0.164,
+-0.002
+],
+"dandelion_01_b_LOD0": [
+0.202,
+0.218,
+0.114,
+-0.002
+],
+"dandelion_01_c_LOD0": [
+0.17,
+0.167,
+0.101,
+-0.002
+],
+"dandelion_01_d_LOD0": [
+0.122,
+0.144,
+0.055,
+-0.002
+],
+"dandelion_01_e_LOD0": [
+0.214,
+0.205,
+0.047,
+-0.008
+]
+},
+"nettle_plant": {
+"nettle_plant_medium_a_LOD0": [
+0.077,
+0.089,
+0.131,
+-0.002
+],
+"nettle_plant_medium_b_LOD0": [
+0.065,
+0.066,
+0.105,
+-0.002
+],
+"nettle_plant_small_a_LOD0": [
+0.064,
+0.043,
+0.063,
+-0.001
+],
+"nettle_plant_small_b_LOD0": [
+0.06,
+0.039,
+0.022,
+-0.001
+],
+"nettle_plant_tall_a_LOD0": [
+0.104,
+0.09,
+0.217,
+-0.004
+],
+"nettle_plant_tall_b_LOD0": [
+0.082,
+0.095,
+0.193,
+-0.006
+]
+},
+"weed_plant_02": {
+"weed_plant_02_a_LOD0": [
+0.219,
+0.291,
+0.072,
+-0.009
+],
+"weed_plant_02_b_LOD0": [
+0.188,
+0.199,
+0.068,
+-0.001
+],
+"weed_plant_02_c_LOD0": [
+0.142,
+0.143,
+0.055,
+-0.002
+],
+"weed_plant_02_d_LOD0": [
+0.154,
+0.108,
+0.039,
+-0.0
+],
+"weed_plant_02_e_LOD0": [
+0.119,
+0.061,
+0.04,
+-0.003
+]
+},
+"shrub_01": {
+"shrub_01_a": [
+2.589,
+0.222,
+0.401,
+-0.01
+]
+},
+"shrub_02": {
+"shrub_02_a": [
+1.312,
+1.641,
+1.689,
+-0.012
+],
+"shrub_02_b": [
+1.11,
+1.28,
+1.506,
+-0.008
+],
+"shrub_02_c": [
+1.767,
+2.285,
+1.315,
+-0.022
+],
+"shrub_02_d": [
+1.08,
+1.098,
+1.229,
+-0.025
+]
+},
+"shrub_03": {
+"shrub_03_a": [
+0.201,
+0.151,
+0.403,
+-0.002
+],
+"shrub_03_b": [
+0.184,
+0.123,
+0.353,
+-0.001
+],
+"shrub_03_c": [
+0.096,
+0.113,
+0.304,
+-0.001
+],
+"shrub_03_d": [
+0.113,
+0.089,
+0.256,
+-0.001
+]
+},
+"shrub_04": {
+"shrub_04": [
+0.583,
+0.146,
+0.219,
+-0.005
+]
+},
+"shrub_sorrel_01": {
+"shrub_sorrel_01_a": [
+0.038,
+0.055,
+0.056,
+-0.0
+],
+"shrub_sorrel_01_b": [
+0.073,
+0.059,
+0.049,
+-0.001
+],
+"shrub_sorrel_01_c": [
+0.042,
+0.039,
+0.035,
+-0.0
+],
+"shrub_sorrel_01_d": [
+0.061,
+0.049,
+0.054,
+-0.001
+],
+"shrub_sorrel_01_e": [
+0.064,
+0.051,
+0.045,
+-0.001
+],
+"shrub_sorrel_01_f": [
+0.032,
+0.045,
+0.023,
+-0.0
+],
+"shrub_sorrel_01_g": [
+0.021,
+0.018,
+0.037,
+-0.0
+],
+"shrub_sorrel_01_h": [
+0.017,
+0.026,
+0.036,
+-0.001
+],
+"shrub_sorrel_01_i": [
+0.027,
+0.024,
+0.041,
+-0.001
+],
+"shrub_sorrel_01_j": [
+0.024,
+0.022,
+0.045,
+-0.001
+],
+"shrub_sorrel_01_k": [
+0.015,
+0.013,
+0.058,
+-0.001
+]
+},
+"periwinkle_plant": {
+"periwinkle_plant_01_LOD0": [
+0.261,
+0.321,
+0.398,
+0.0
+],
+"periwinkle_plant_02_LOD0": [
+0.231,
+0.225,
+0.411,
+-0.0
+],
+"periwinkle_plant_03_LOD0": [
+0.167,
+0.147,
+0.3,
+-0.0
+],
+"periwinkle_plant_04_LOD0": [
+0.156,
+0.184,
+0.265,
+-0.0
+],
+"periwinkle_plant_05_LOD0": [
+0.111,
+0.141,
+0.206,
+-0.0
+],
+"periwinkle_plant_06_LOD0": [
+0.103,
+0.089,
+0.16,
+-0.0
+]
+},
+"tree_stump_01": {
+"tree_stump_01": [
+1.426,
+1.59,
+0.572,
+-0.193
+]
+},
+"dead_tree_trunk": {
+"dead_tree_trunk": [
+3.05,
+0.277,
+0.289,
+-0.027
+]
+},
+"dry_branches_medium_01": {
+"dry_branches_medium_01_a": [
+0.323,
+1.299,
+0.341,
+-0.017
+],
+"dry_branches_medium_01_b": [
+0.151,
+1.039,
+0.142,
+-0.002
+],
+"dry_branches_medium_01_c": [
+0.131,
+0.777,
+0.143,
+-0.005
+]
+},
+"root_cluster_01": {
+"root_cluster_01": [
+4.122,
+2.683,
+1.509,
+-0.045
+]
+},
+"single_root": {
+"single_root": [
+0.555,
+1.836,
+0.178,
+-0.081
+]
+},
+"pine_roots": {
+"pine_roots_a": [
+1.739,
+0.826,
+0.144,
+-0.022
+],
+"pine_roots_b": [
+1.629,
+0.993,
+0.148,
+-0.033
+]
+},
+"rock_moss_set_01": {
+"rock_moss_set_01_rock01": [
+2.237,
+3.369,
+1.473,
+-0.657
+],
+"rock_moss_set_01_rock02": [
+2.654,
+3.263,
+1.266,
+-0.469
+],
+"rock_moss_set_01_rock03": [
+2.109,
+2.08,
+1.1,
+-0.411
+],
+"rock_moss_set_01_rock04": [
+2.126,
+1.963,
+1.768,
+-0.661
+],
+"rock_moss_set_01_rock05": [
+1.816,
+2.998,
+1.207,
+-0.573
+],
+"rock_moss_set_01_rock06": [
+2.126,
+2.757,
+1.262,
+-0.528
+]
+},
+"rock_moss_set_02": {
+"rock_moss_set_02_rock07": [
+1.694,
+1.215,
+0.745,
+-0.093
+],
+"rock_moss_set_02_rock08": [
+1.206,
+0.983,
+0.53,
+-0.012
+],
+"rock_moss_set_02_rock09": [
+1.629,
+1.011,
+0.609,
+-0.037
+],
+"rock_moss_set_02_rock10": [
+2.204,
+1.552,
+0.768,
+-0.024
+],
+"rock_moss_set_02_rock11": [
+1.954,
+1.528,
+1.311,
+-0.257
+],
+"rock_moss_set_02_rock12": [
+1.58,
+1.443,
+0.736,
+-0.032
+],
+"rock_moss_set_02_rock13": [
+2.091,
+1.138,
+1.256,
+-0.315
+]
+},
+"flower_empodium": {
+"flower_empodium_a_LOD0": [
+0.217,
+0.251,
+0.267,
+-0.002
+],
+"flower_empodium_b_LOD0": [
+0.182,
+0.205,
+0.191,
+-0.003
+],
+"flower_empodium_c_LOD0": [
+0.217,
+0.158,
+0.179,
+-0.004
+],
+"flower_empodium_d_LOD0": [
+0.194,
+0.194,
+0.168,
+-0.003
+],
+"flower_empodium_e_LOD0": [
+0.111,
+0.166,
+0.147,
+-0.004
+]
+},
+"flower_gazania": {
+"flower_gazania_a_LOD0": [
+0.138,
+0.133,
+0.045,
+0.0
+],
+"flower_gazania_b_LOD0": [
+0.215,
+0.268,
+0.048,
+-0.001
+],
+"flower_gazania_c_LOD0": [
+0.241,
+0.186,
+0.069,
+-0.0
+],
+"flower_gazania_d_LOD0": [
+0.246,
+0.266,
+0.1,
+-0.003
+],
+"flower_gazania_e_LOD0": [
+0.241,
+0.186,
+0.107,
+-0.005
+],
+"flower_gazania_f_LOD0": [
+0.312,
+0.307,
+0.11,
+-0.002
+],
+"flower_gazania_g_LOD0": [
+0.269,
+0.288,
+0.124,
+-0.004
+],
+"flower_gazania_h_LOD0": [
+0.338,
+0.327,
+0.164,
+-0.005
+]
+}
+}

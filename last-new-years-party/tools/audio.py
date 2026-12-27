@@ -10,7 +10,7 @@ def lp(x, f, o=2): return sg.sosfilt(sg.butter(o, f, 'low', fs=SR, output='sos')
 def slow(r, n, rate, loop=True):                                   # periodic control curve 0..1
     k = max(2, int(n / SR * rate)); p = r.random(k); x = np.linspace(0, k, n, endpoint=False); i = x.astype(int); f = x - i; f = f * f * (3 - 2 * f); return p[i % k] * (1 - f) + p[(i + 1) % k] * f
 def loop(x, fade=1.0): k = int(fade * SR); w = np.linspace(0, 1, k); y = x[k:].copy(); y[-k:] = y[-k:] * np.sqrt(1 - w) + x[:k] * np.sqrt(w); return y
-def add(y, x, at): e = min(len(y), at + len(x)); y[at:e] += x[:e - at]
+def add(y, x, at): e = min(len(y), at + len(x)); y[at:e] += x[:max(0, e - at)]
 def env(n, a, d): t = np.arange(n) / SR; return np.minimum(1, t / a) * np.exp(-np.maximum(0, t - a) / d)
 def save(name, x, peak=.8):
     x = x / np.abs(x).max() * peak; p = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "5", f"{OUT}/{name}.ogg"], input=x.astype(np.float32).tobytes()); assert p.returncode == 0
