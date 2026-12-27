@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://shaders/cloth.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://assets/textures/fabric_a.webp" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/textures/fabric_n.webp" id="t1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("s")
+shader_parameter/base_a = ExtResource("t0")
+shader_parameter/base_n = ExtResource("t1")
+shader_parameter/tint = Color(0.62, 0.15, 0.17, 1)
+shader_parameter/decay = 0.9

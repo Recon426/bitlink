@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/water_basin.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://assets/textures/basin_flow.webp" id="t0"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("s")
+shader_parameter/flow_map = ExtResource("t0")
+shader_parameter/impacts = PackedVector2Array(1.238, -0, 1.081, -0.624, 0, -1.242, -0.617, -1.068, -1.077, -0.622, -1.256, -0, -0.623, 1.078, -0, 1.241, 0.632, 1.094, 1.084, 0.626)

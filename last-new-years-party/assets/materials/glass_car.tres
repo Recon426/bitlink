@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/glass.gdshader" id="s"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("s")
+shader_parameter/tint = Color(0.4, 0.46, 0.43, 1)
+shader_parameter/film = 0.62

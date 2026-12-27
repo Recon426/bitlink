@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://shaders/wall.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://assets/textures/tile_wall_a.webp" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/textures/tile_wall_n.webp" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_a.webp" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_n.webp" id="t3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("s")
+shader_parameter/base_a = ExtResource("t0")
+shader_parameter/base_n = ExtResource("t1")
+shader_parameter/under_a = ExtResource("t2")
+shader_parameter/under_n = ExtResource("t3")
+shader_parameter/base_scale = 0.75
+shader_parameter/peel = 0.66
+shader_parameter/hole = 0.95

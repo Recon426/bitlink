@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=8 format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://assets/textures/carpet_a.webp" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/textures/carpet_n.webp" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/textures/dirt_a.webp" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/textures/dirt_n.webp" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/textures/moss_a.webp" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/textures/moss_n.webp" id="t5"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("s")
+shader_parameter/base_a = ExtResource("t0")
+shader_parameter/base_n = ExtResource("t1")
+shader_parameter/under_a = ExtResource("t2")
+shader_parameter/under_n = ExtResource("t3")
+shader_parameter/moss_a = ExtResource("t4")
+shader_parameter/moss_n = ExtResource("t5")
+shader_parameter/tint = Color(0.2, 0.19, 0.18, 1)
+shader_parameter/wear = 0.9
+shader_parameter/dirt = 1.0
+shader_parameter/moss = 0.8
