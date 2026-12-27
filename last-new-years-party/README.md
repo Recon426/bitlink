@@ -61,4 +61,13 @@ Needs Python 3.13 with `bpy numpy pillow scipy scikit-image fast-simplification`
 godot --path . --import
 godot --path . -s res://pipeline/build_world.gd
 godot --headless --path . --fixed-fps 60 -s res://pipeline/walk_test.gd
+godot --headless --path . --fixed-fps 60 -s res://pipeline/system_test.gd
 ```
+
+## Performance
+
+Budgeted for 1080p on an RTX 3060 at High, but **not yet measured on a real graphics card**: development used a software renderer. At High, typical views draw 5 to 7 million triangles plus about 6 million for shadows. Press F10 for frame times, and F1 or F2 for a lighter preset.
+
+## Screenshots
+
+Rendered with the software renderer, in `docs/screenshots/`.
