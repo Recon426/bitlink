@@ -1,0 +1,137 @@
+{
+ "triangles": {
+  "Vest": 6876,
+  "Hood": 2304,
+  "Zipper": 516,
+  "Pants": 8464,
+  "Belt": 2488,
+  "Sash": 992,
+  "Gloves": 3168,
+  "Wraps": 2320,
+  "KneeGuards": 1520,
+  "Boots": 6768,
+  "Pockets": 920,
+  "Body": 16460,
+  "Hair": 6280,
+  "Beard": 784,
+  "Brows": 288,
+  "Eyes": 1100,
+  "Mouth": 640,
+  "Mask": 1602
+ },
+ "triangles_total_unmasked": 61888,
+ "weights(max_influences,min_sum,max_sum)": [
+  [
+   "Vest",
+   4,
+   0.996,
+   1.004
+  ],
+  [
+   "Hood",
+   4,
+   0.996,
+   1.004
+  ],
+  [
+   "Zipper",
+   4,
+   0.996,
+   1.004
+  ],
+  [
+   "Pants",
+   4,
+   0.996,
+   1.004
+  ],
+  [
+   "Belt",
+   2,
+   1.0,
+   1.0
+  ],
+  [
+   "Sash",
+   2,
+   0.996,
+   1.004
+  ],
+  [
+   "Gloves",
+   4,
+   0.996,
+   1.004
+  ],
+  [
+   "Wraps",
+   2,
+   1.0,
+   1.0
+  ],
+  [
+   "KneeGuards",
+   2,
+   1.0,
+   1.0
+  ],
+  [
+   "Boots",
+   3,
+   0.996,
+   1.004
+  ],
+  [
+   "Pockets",
+   3,
+   1.0,
+   1.0
+  ],
+  [
+   "Body",
+   4,
+   0.996,
+   1.004
+  ],
+  [
+   "Hair",
+   1,
+   1.0,
+   1.0
+  ],
+  [
+   "Beard",
+   4,
+   0.996,
+   1.004
+  ],
+  [
+   "Brows",
+   1,
+   1.0,
+   1.0
+  ],
+  [
+   "Eyes",
+   1,
+   1.0,
+   1.0
+  ],
+  [
+   "Mouth",
+   1,
+   1.0,
+   1.0
+  ],
+  [
+   "Mask",
+   4,
+   0.996,
+   1.004
+  ]
+ ],
+ "deform_bones": 87,
+ "ik_hand_error_m": 0.0,
+ "ik_foot_error_m": 7e-05,
+ "foot_roll_heel_lift_m": 0.0704
+}
