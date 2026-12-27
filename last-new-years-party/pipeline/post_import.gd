@@ -28,7 +28,8 @@ func _flags(n: MeshInstance3D) -> void:
 	if k.begins_with("water"):
 		n.layers = 2; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	elif k in ["terrain", "stone_wet"] or n.name.begins_with("fountain_basin"): n.layers = 4       # hidden from the mirrored camera
-	elif k in ["foliage", "ivy", "grass_blade", "fallen_leaf"] or (m0 is ShaderMaterial and m0.shader.resource_path.ends_with("leaf_geo.gdshader")): n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	elif k in ["foliage", "ivy", "grass_blade", "fallen_leaf"] or (m0 is ShaderMaterial and m0.shader.resource_path.ends_with("leaf_geo.gdshader")):
+		n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; n.layers = 16           # wind-animated: kept off layer 1 so indoor lights can cache their shadows
 	# tree crowns: full leaf cards near, a quarter as many (larger) cards beyond
 	if String(n.name).ends_with("_far"): n.visibility_range_begin = 30.0; n.visibility_range_begin_margin = 3.0
 	elif k == "foliage" and get_source_file().contains("tree_"): n.visibility_range_end = 30.0; n.visibility_range_end_margin = 3.0

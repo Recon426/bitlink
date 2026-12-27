@@ -131,7 +131,11 @@ func _living() -> void:
 	ph(g, "boombox", P(-2.60, -0.95, 2.03), -84, 0.75); prop(g, "flute", P(-2.7, -1.45, 2.03))
 	for i in 3: prop(g, "cd_%d" % i, P(-3.25 + 0.17 * i, -1.25 - 0.13 * (i % 2), 0.013), 40 * i); prop(g, "cdcase_%d" % i, P(-3.05 - 0.21 * i, -1.55, 0.012), 25 + 50 * i)
 	for i in 5: prop(g, "cassette_%d" % (i % 2), P(-3.4 + 0.14 * i, -0.65 - 0.11 * (i % 3), 0.013), 33 * i)
-	for i in 8: prop(g, "book_encyclopedia_set_01_book0%d" % (i + 1), P(-2.6, -1.42 + 0.042 * i, 0.98), -90, Vector3(0, 0, 0), 1.0, PH + "book_encyclopedia_set_01.glb")
+	for i in 8: prop(g, "book_encyclopedia_set_01_book0%d" % (i + 1), P(-2.62, -1.46 + 0.042 * i, 0.945), -90, Vector3(0, 0, 0), 1.0, PH + "book_encyclopedia_set_01.glb")
+	for i in 9: prop(g, "book_encyclopedia_set_01_book0%d" % (i % 9 + 1), P(-2.62, -0.86 + 0.036 * i, 1.255 if i < 6 else 0.665), -90, Vector3(0, 0, -7 if i == 5 else 0), 0.92, PH + "book_encyclopedia_set_01.glb")
+	for i in 7: prop(g, "vhs_%d" % (i % 6), P(-2.66, -1.35 + 0.03 * i, 0.72), -90, Vector3(0, 0, 90), 1.0)
+	for i in 5: prop(g, "cdcase_%d" % (i % 3), P(-2.66, -0.55 - 0.02 * (i % 2), 0.39 + 0.0105 * i), 85 + 6 * i)
+	prop(g, "frame_beach", P(-2.72, -1.40, 1.255), -80); prop(g, "candle", P(-2.70, -0.35, 1.63)); prop(g, "tumbler", P(-2.72, -1.1, 1.63)); prop(g, "hat_stripe", P(-2.70, -0.75, 1.63), 40)
 	prop(g, "newspaper", P(-3.45, -3.62, 0.014), 35)
 
 func _entry() -> void:
@@ -255,7 +259,8 @@ func _vegetation() -> void:
 			var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.name = f.get_basename().replace("@", "_") + sub; by[sp].add_child(n)
 			n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED if not sp.begins_with("rock") else GeometryInstance3D.GI_MODE_STATIC; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if d[3] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if d[2] > 0: n.visibility_range_end = d[2] + 9.0; n.visibility_range_end_margin = 2.0; n.set_meta("range", d[2] + 9.0); n.add_to_group("scatter", true)
-			if d[2] in [18, 22, 24, 26, 11]: n.layers = 4                         # ground cover the mirror can do without
+			if d[2] in [18, 22, 24, 26, 11]: n.layers = 32
+			elif not sp.begins_with("rock") and not sp.begins_with("branch"): n.layers = 16                         # ground cover the mirror can do without
 
 func _decals() -> void:
 	var g := grp("Decals"); var k := 0
@@ -271,29 +276,36 @@ func _decals() -> void:
 
 # ---- light and air ------------------------------------------------------------------------------------
 const SUN := Vector3(-0.60, 0.80, 0.56)                                       # towards the sun: afternoon, west-south-west
+const SKYLIGHT := 4.0
 func _light() -> void:
 	var g := grp("Lighting"); var we := WorldEnvironment.new(); we.name = "Environment"; we.add_to_group("environment", true); g.add_child(we); var e := Environment.new(); we.environment = e
 	e.background_mode = Environment.BG_SKY; var sky := Sky.new(); var pm := PanoramaSkyMaterial.new(); pm.panorama = load("res://assets/textures/sky.hdr"); sky.sky_material = pm; sky.radiance_size = Sky.RADIANCE_SIZE_256; e.sky = sky; e.sky_rotation = Vector3(0, deg_to_rad(166.0), 0); e.background_energy_multiplier = 0.95
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; e.ambient_light_energy = 0.75; e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = 1.12
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = 1.3
 	e.ssao_enabled = true; e.ssao_radius = 0.9; e.ssao_intensity = 2.4; e.ssao_power = 1.5; e.ssao_light_affect = 0.12; e.ssao_ao_channel_affect = 0.3
 	e.ssr_enabled = true; e.ssr_max_steps = 48; e.ssr_fade_in = 0.1; e.ssr_fade_out = 1.5; e.ssil_radius = 3.0; e.ssil_intensity = 0.8
 	e.sdfgi_enabled = true; e.sdfgi_use_occlusion = true; e.sdfgi_cascades = 4; e.sdfgi_min_cell_size = 0.2; e.sdfgi_energy = 1.15; e.sdfgi_bounce_feedback = 0.45; e.sdfgi_read_sky_light = true; e.sdfgi_y_scale = Environment.SDFGI_Y_SCALE_75_PERCENT
 	e.fog_enabled = true; e.fog_mode = Environment.FOG_MODE_EXPONENTIAL; e.fog_light_color = Color(0.62, 0.68, 0.70); e.fog_density = 0.0055; e.fog_aerial_perspective = 0.35; e.fog_sky_affect = 0.12; e.fog_sun_scatter = 0.12; e.fog_height = -0.6; e.fog_height_density = 0.05
-	e.volumetric_fog_enabled = true; e.volumetric_fog_density = 0.010; e.volumetric_fog_albedo = Color(0.90, 0.92, 0.88); e.volumetric_fog_anisotropy = 0.55; e.volumetric_fog_length = 48.0; e.volumetric_fog_detail_spread = 1.8; e.volumetric_fog_ambient_inject = 0.15; e.volumetric_fog_sky_affect = 0.2; e.volumetric_fog_gi_inject = 0.5
+	e.volumetric_fog_enabled = true; e.volumetric_fog_density = 0.0065; e.volumetric_fog_albedo = Color(0.90, 0.92, 0.88); e.volumetric_fog_anisotropy = 0.55; e.volumetric_fog_length = 48.0; e.volumetric_fog_detail_spread = 1.8; e.volumetric_fog_ambient_inject = 0.15; e.volumetric_fog_sky_affect = 0.2; e.volumetric_fog_gi_inject = 0.5
 	e.glow_enabled = true; e.glow_intensity = 0.35; e.glow_bloom = 0.02; e.glow_hdr_threshold = 1.3; e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	e.adjustment_enabled = true; e.adjustment_contrast = 1.05; e.adjustment_saturation = 0.94; e.adjustment_brightness = 1.0
+	e.adjustment_enabled = true; e.adjustment_contrast = 1.10; e.adjustment_saturation = 0.94; e.adjustment_brightness = 1.0
 	var gr := Gradient.new(); gr.offsets = [0.0, 0.25, 0.6, 1.0]; gr.colors = [Color(0.004, 0.012, 0.018), Color(0.238, 0.250, 0.246), Color(0.612, 0.600, 0.576), Color(1.0, 0.985, 0.94)]; var gt := GradientTexture1D.new(); gt.gradient = gr; e.adjustment_color_correction = gt     # cool shadows, warm highlights
-	var s := DirectionalLight3D.new(); s.name = "Sun"; s.add_to_group("sun", true); g.add_child(s); s.basis = Basis.looking_at(-SUN); s.light_color = Color(1.0, 0.885, 0.72); s.light_energy = 3.6; s.light_angular_distance = 0.7; s.shadow_enabled = true; s.shadow_bias = 0.035; s.shadow_normal_bias = 1.3; s.shadow_blur = 1.0; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; s.directional_shadow_max_distance = 60.0; s.directional_shadow_split_1 = 0.08; s.directional_shadow_split_2 = 0.22; s.directional_shadow_split_3 = 0.5; s.directional_shadow_blend_splits = true; s.light_volumetric_fog_energy = 1.7
+	var s := DirectionalLight3D.new(); s.name = "Sun"; s.add_to_group("sun", true); g.add_child(s); s.basis = Basis.looking_at(-SUN); s.light_color = Color(1.0, 0.885, 0.72); s.light_energy = 3.6; s.light_angular_distance = 0.7; s.shadow_enabled = true; s.shadow_bias = 0.035; s.shadow_normal_bias = 1.3; s.shadow_blur = 1.0; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; s.directional_shadow_max_distance = 60.0; s.directional_shadow_split_1 = 0.08; s.directional_shadow_split_2 = 0.22; s.directional_shadow_split_3 = 0.5; s.directional_shadow_blend_splits = true; s.light_volumetric_fog_energy = 2.8
 	for p in [["Living", P(-5.6, -2.9, 1.35), Vector3(6.8, 2.75, 6.2)], ["Entry", P(-0.8, -2.9, 1.35), Vector3(2.8, 2.75, 6.2)], ["Dining", P(3.8, -2.9, 1.35), Vector3(6.4, 2.75, 6.2)], ["Kitchen", P(4.4, 3.1, 1.35), Vector3(5.2, 2.75, 5.8)], ["Corridor", P(-3.6, 0.9, 1.35), Vector3(10.8, 2.75, 1.4)], ["Master", P(-6.8, 3.8, 1.35), Vector3(4.4, 2.75, 4.4)], ["Kids", P(-2.7, 3.8, 1.35), Vector3(3.8, 2.75, 4.4)], ["Bath", P(0.5, 3.8, 1.35), Vector3(2.6, 2.75, 4.4)], ["Garage", P(10.2, -3.0, 1.1), Vector3(6.4, 2.9, 9.0)]]:
 		var r := ReflectionProbe.new(); r.name = "Probe" + p[0]; r.position = p[1]; r.size = p[2]; r.interior = true; r.box_projection = true; r.enable_shadows = false; r.update_mode = ReflectionProbe.UPDATE_ONCE; r.max_distance = 14.0; r.blend_distance = 0.25; r.ambient_mode = ReflectionProbe.AMBIENT_DISABLED; g.add_child(r)
-		var f := FogVolume.new(); f.name = "Dust" + p[0]; f.size = p[2]; f.position = p[1]; var fm := FogMaterial.new(); fm.density = 0.032; fm.albedo = Color(0.93, 0.88, 0.78); fm.edge_fade = 0.12; f.material = fm; g.add_child(f)
+		var f := FogVolume.new(); f.name = "Dust" + p[0]; f.size = p[2]; f.position = p[1]; var fm := FogMaterial.new(); fm.density = 0.020; fm.albedo = Color(0.93, 0.88, 0.78); fm.edge_fade = 0.12; f.material = fm; g.add_child(f)
+	# Sky light through every opening: soft area lights, so rooms read by daylight alone. Shadows only where furniture shows them.
+	for q in [["LivingS", P(-5.6, -5.86, 1.4), Vector2(3.6, 1.5), P(0, 1, -0.25), 1.0, true], ["LivingW", P(-8.86, -3.4, 1.45), Vector2(1.9, 1.3), P(1, 0, -0.2), 0.8, false], ["LivingRoof", P(-5.0, -2.3, 2.62), Vector2(1.7, 1.4), Vector3.DOWN, 0.9, false], ["DiningS", P(3.7, -5.86, 1.45), Vector2(2.9, 1.3), P(0, 1, -0.25), 1.15, true], ["DiningKitchen", P(3.8, 0.05, 1.3), Vector2(2.3, 1.8), P(0, -1, -0.1), 0.6, false], ["DiningHall", P(0.72, -3.1, 1.3), Vector2(2.1, 1.8), P(1, 0, -0.05), 0.35, false], ["Door", P(-0.65, -5.8, 1.1), Vector2(0.8, 1.9), P(0, 1, -0.1), 0.6, true],
+		["KitchenN", P(3.1, 5.84, 1.55), Vector2(1.5, 1.0), P(0, -1, -0.2), 0.7, false], ["Slider", P(5.45, 5.8, 1.1), Vector2(1.8, 1.9), P(0, -1, -0.1), 1.0, true], ["KitchenE", P(6.86, 3.4, 1.55), Vector2(1.5, 1.0), P(-1, 0, -0.2), 0.6, false], ["KitchenRoof", P(4.9, 3.0, 2.62), Vector2(1.2, 1.0), Vector3.DOWN, 0.5, false],
+		["MasterN", P(-7.0, 5.84, 1.5), Vector2(1.7, 1.2), P(0, -1, -0.2), 0.7, false], ["MasterW", P(-8.86, 3.7, 1.5), Vector2(1.7, 1.2), P(1, 0, -0.2), 0.7, true], ["MasterRoof", P(-7.5, 4.3, 2.62), Vector2(2.6, 2.4), Vector3.DOWN, 0.9, false], ["KidsN", P(-2.75, 5.84, 1.5), Vector2(1.6, 1.2), P(0, -1, -0.25), 0.95, true], ["BathN", P(0.55, 5.84, 1.7), Vector2(0.75, 0.65), P(0, -1, -0.4), 0.6, false], ["HallW", P(-8.86, 0.9, 1.5), Vector2(0.55, 1.1), P(1, 0, -0.1), 0.7, false],
+		["GarageDoor", P(10.2, -7.35, 0.35), Vector2(4.5, 1.1), P(0, 1, 0.05), 1.1, false], ["GarageE", P(13.26, -2.9, 1.45), Vector2(1.3, 1.0), P(-1, 0, -0.2), 0.5, false], ["GarageN", P(9.8, 1.36, 1.45), Vector2(1.1, 1.0), P(0, -1, -0.2), 0.45, false], ["GarageRoof", P(11.7, -3.6, 2.5), Vector2(1.5, 1.9), Vector3.DOWN, 0.6, false]]:
+		var a := AreaLight3D.new(); a.name = "Sky" + q[0]; a.position = q[1]; a.area_size = q[2]; a.basis = Basis.looking_at(q[3], Vector3.BACK if q[3] == Vector3.DOWN else Vector3.UP); a.light_color = Color(0.80, 0.90, 1.0); a.light_energy = q[4] * SKYLIGHT; a.area_range = 8.0; a.shadow_enabled = q[5]; a.light_specular = 0.6; a.shadow_caster_mask = 1 | 4; a.light_volumetric_fog_energy = 0.25; a.distance_fade_enabled = true; a.distance_fade_begin = 22.0; a.distance_fade_length = 6.0; a.distance_fade_shadow = 14.0; g.add_child(a)
 	var rf := ReflectionProbe.new(); rf.name = "ProbeGarden"; rf.position = P(-3.5, 15.5, 2.6); rf.size = Vector3(20, 9, 18); rf.update_mode = ReflectionProbe.UPDATE_ONCE; rf.max_distance = 40; rf.intensity = 0.8; rf.ambient_mode = ReflectionProbe.AMBIENT_DISABLED; g.add_child(rf)
 	for m in [[P(-3.5, 15.5, 0.0), Vector3(9, 1.7, 9), 0.05], [P(-10, 21, 1.0), Vector3(13, 2.2, 10), 0.045], [P(2, 34, 2.5), Vector3(60, 5, 14), 0.035], [P(-30, 0, 1), Vector3(24, 4, 60), 0.03]]: var f := FogVolume.new(); f.name = "Mist"; f.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID; f.position = m[0]; f.size = m[1]; var fm := FogMaterial.new(); fm.density = m[2]; fm.albedo = Color(0.86, 0.92, 0.92); fm.edge_fade = 0.6; fm.height_falloff = 0.6; f.material = fm; g.add_child(f, true)
 
 func soft(col: Color, shaded := true, size := 0.01, stretch := 1.0) -> QuadMesh:
 	var m := StandardMaterial3D.new(); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = col; m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.billboard_keep_scale = true; m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL if shaded else BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; m.backlight_enabled = true; m.backlight = Color(0.7, 0.7, 0.65)
-	m.albedo_texture = load("res://assets/textures/puff.webp"); m.roughness = 1.0; m.metallic_specular = 0.0
+	m.albedo_texture = load("res://assets/textures/puff.webp"); m.roughness = 1.0; m.metallic_specular = 0.0; m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA; m.distance_fade_min_distance = 0.35; m.distance_fade_max_distance = 1.4
 	var q := QuadMesh.new(); q.size = Vector2(size, size * stretch); q.material = m; return q
 
 func parts(par: Node, nm: String, pos: Vector3, ext: Vector3, n: int, life: float, mesh: Mesh, vel: Vector3, spread: float, v0: float, v1: float, grav: Vector3, turb := 0.0, range := 20.0) -> GPUParticles3D:

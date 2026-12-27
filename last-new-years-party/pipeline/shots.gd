@@ -29,12 +29,12 @@ func _initialize() -> void:
 
 func _fast() -> void:                                       # fast=1: skip the costliest passes so a software renderer can keep up
 	await process_frame
-	var q: Node = root.get_node("Quality"); q.apply(0)
+	var q: Node = root.get_node("Quality"); q.apply(2 if opt.fast == "3" else 0)
 	var sun := get_first_node_in_group("sun") as DirectionalLight3D
 	if sun: sun.directional_shadow_max_distance = 40.0; sun.shadow_enabled = not opt.has("noshadow")
 	var e: Environment = (get_first_node_in_group("environment") as WorldEnvironment).environment
-	if opt.fast == "1": e.ambient_light_energy = 0.45
-	e.volumetric_fog_enabled = opt.fast == "2"; e.sdfgi_enabled = opt.fast == "2"; root.scaling_3d_scale = 1.0; root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; root.use_taa = false; root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	if opt.fast == "1": e.ambient_light_energy = 0.2
+	e.ssr_enabled = opt.fast == "3"; e.volumetric_fog_enabled = opt.fast == "2"; e.sdfgi_enabled = opt.fast == "2"; root.scaling_3d_scale = 1.0; root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; root.use_taa = false; root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 
 func _studio() -> void:
 	var e := WorldEnvironment.new(); e.environment = Environment.new(); var v := e.environment

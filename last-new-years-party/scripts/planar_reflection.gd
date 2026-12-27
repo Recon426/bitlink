@@ -13,7 +13,7 @@ func _ready() -> void:
 	vp.own_world_3d = false; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	vp.positional_shadow_atlas_size = 0; vp.mesh_lod_threshold = 6.0; vp.msaa_3d = Viewport.MSAA_DISABLED; vp.use_taa = false
 	add_child(vp); vp.add_child(cam)
-	cam.cull_mask = 1                                              # layer 1 only: water, basin and terrain live on layers 2 and 3
+	cam.cull_mask = 1 | 16                                              # solid world and foliage; water (2), basin and terrain (4) and ground cover (32) are left out
 	mat = water.get_active_material(0) as ShaderMaterial
 	var we := get_tree().get_first_node_in_group("environment") as WorldEnvironment
 	if we:                                                          # same sky and fog, none of the expensive screen-space work
