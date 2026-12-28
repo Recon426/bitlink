@@ -17,6 +17,7 @@ Rigged, textured game character built from the reference sheet, in a stylised mi
 | `animations/Marcus_MartialArts.glb` | Unmasked character plus all 67 clips in one file |
 | `animations/fbx/` | One FBX per clip, skeleton only, same skeleton as the character FBX |
 | `animations/clips.json` | Length, loop flag, hit frames, travel, source clip and check results for every clip |
+| `fight/` | Stairwell fight scene, see below |
 | `renders/` | Turnaround, close-ups, combat pose, effects, pose sheet, comparison with the reference |
 | `source/` | Scripts that generate all of the above |
 
@@ -63,6 +64,25 @@ Also: jaw bone, twist bones in all limbs, knee helper bones, a `root` bone for r
 - **Hand-made parts:** the capture has no hit reactions. The impact in every `MA_React_` clip, the breathing in `Ground_Lie`, the finger poses and the sash movement were made for this project. The body underneath is captured motion.
 - Facial expressions are not animated.
 
+## Stairwell fight
+
+Marcus against two faceless mannequins on a concrete landing, 27 shots, 1114 frames at 30 fps (37 s). It follows the shot order, timing and mood of a reference reel. No footage, music or watermark from the reel is included.
+
+| Path | Use |
+|---|---|
+| `renders/Stairwell_Fight.mp4` | Finished video, 1280 x 720, with sound |
+| `fight/StairwellFight.blend` | Whole scene: set, lights, three characters, 27 cameras bound to timeline markers. Textures are packed. |
+| `fight/Stairwell_P6.glb` | Set only, no lights |
+| `fight/StairwellFight_Characters.glb` | The three characters with the full fight as one animation |
+| `fight/textures/` | Painted concrete and sign |
+| `source/fight/` | Scripts. `shots.py` is the shot list: positions, clips, hit frames, holds, cameras |
+
+- **Rivals:** `RIG_Rival_A` (bald) and `RIG_Rival_B` (dark cap) use Marcus's skeleton, so all 67 clips play on them.
+- **Movement:** built from the `MA_` clips, re-timed so each blow lands on its frame. Arms and legs are then solved so the strike touches its target.
+- **Hand-made:** the grabs, tackle, clinch, foot catch, floor sweep, the leap from the stairs, hit reactions and footwork between blows. Expect some foot sliding on the fastest steps.
+- **Characters jump between shots.** Positions are set per shot for the camera, as in an edited film, so the fight is not one continuous take. In the GLB, characters who are out of a shot stay visible; the .blend hides them.
+- Marcus's expressions change per shot in the .blend only.
+
 ## Red Loong effects
 
 In the `FX_RedLoong` collection, hidden by default. Enable it in the viewport and render to see it. The trails are shaped for one strike each. The dragon loops around the character's origin; raise the influence of its `Follow Marcus` constraint to make it follow the root.
@@ -76,6 +96,9 @@ The sheet's caption says *right arm*, but its front, back and side drawings show
 - Body base, morph targets and starting skin weights: MakeHuman / MPFB2 assets, **CC0 1.0** (<https://github.com/makehumancommunity/mpfb2>, `LICENSE.ASSETS.md`). Reshaped, re-weighted and retextured. No MPFB program code is used.
 - Face paint, chest and back dragons and tattoo are derived from the supplied reference sheet, so the rights to those designs stay with whoever holds the rights to the sheet.
 - Martial arts clips: motion from the **Open Motion Project by ACCAD / The Ohio State University** (performer "Male 2"), licensed **CC BY 3.0** (<https://creativecommons.org/licenses/by/3.0/>, <https://accad.osu.edu/research/motion-lab/mocap-system-and-data>). Changes: retargeted, trimmed, mirrored, re-timed, blended, feet and hands corrected against the floor. **Commercial use is allowed, but the credit must appear in your game or its documentation**, for example: *"Motion capture: Open Motion Project by ACCAD / The Ohio State University, CC BY 3.0, modified."*
+- Mannequins: same MakeHuman CC0 base.
+- Stairwell textures and props (light fitting, fire extinguisher, fire alarm, fuse box): **Poly Haven**, **CC0 1.0** (<https://polyhaven.com/license>), repainted to match Marcus. Walls, stairs, rails and sign were modelled here.
+- Fight sound effects are synthesised, no samples.
 - Clothing, equipment, hair, rig, effects and remaining textures were made for this project.
 
 ## Rebuilding
@@ -103,3 +126,5 @@ python src/ma_export.py <output> glb
 python src/ma_export.py <output> fbx 0 1
 python src/ma_check.py <output> glb
 ```
+
+The fight is built from the same `work/` folder with the scripts in `source/fight/` also copied to `work/src/`. Set `FIGHT_ASSETS` to a folder, run `fetch_assets.py` inside it, then: `mannequin.py`, `setstyle.py <FIGHT_ASSETS>`, `clipcache.py`, `solve.py`, `build.py`, `render.py 0 1`, `post.py <file.mp4>`, `fight_export.py blend|set|chars`. Some scripts expect the character folder at `../`; adjust the paths at the top if yours is elsewhere.
