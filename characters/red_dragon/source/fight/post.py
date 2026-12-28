@@ -21,10 +21,10 @@ for d,g in((.031,.30),(.047,.24),(.073,.19),(.109,.15),(.163,.11),(.241,.08),(.3
 t=np.arange(T)/SR; hum=.010*np.sin(2*np.pi*100*t)+.005*np.sin(2*np.pi*200*t+.4)+.0025*np.sin(2*np.pi*400*t); A=np.tanh((A+hum+lp(rng.normal(size=T),220)*.03)*1.15)*.85; fo=int(.6*SR); A[-fo:]*=np.linspace(1,0,fo)
 with wave.open('out/fight.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((A*32000).astype('<i2').tobytes())
 # --- picture
-p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-i','out/fight.wav','-c:v','libx264','-crf','19','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
-yy,xx=np.mgrid[0:H,0:W]; vg=1-.42*np.clip(((xx/W-.5)**2*1.5+(yy/H-.5)**2*1.3)/.5,0,1)**1.1; vg=vg[...,None].astype(np.float32); gr=[cv2.GaussianBlur(rng.normal(size=(H,W)).astype(np.float32),(0,0),.8)[...,None]*.017 for _ in range(12)]; miss=0
+p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-i','out/fight.wav','-c:v','libx264','-crf','20','-preset','fast','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
+yy,xx=np.mgrid[0:H,0:W]; vg=1-.32*np.clip(((xx/W-.5)**2*1.5+(yy/H-.5)**2*1.3)/.5,0,1)**1.1; vg=vg[...,None].astype(np.float32); gr=[cv2.GaussianBlur(rng.normal(size=(H,W)).astype(np.float32),(0,0),.8)[...,None]*.017 for _ in range(12)]; miss=0
 def grade(im,i):
-    x=im.astype(np.float32)/255; b=cv2.GaussianBlur(cv2.resize(np.clip(x-.68,0,1),(W//4,H//4)),(0,0),7); x=x+cv2.resize(b,(W,H))*np.array([1.05,1.1,.8],np.float32)*.9; y=x.mean(2,keepdims=True); s=np.clip((y-.45)*1.18+.45,0,None); x=x*(s/(y+1e-4)); x=x+(1-np.clip(y*2.2,0,1))*np.array([.018,.012,-.004],np.float32); x*=vg; x+=gr[i%12]
+    x=im.astype(np.float32)/255; b=cv2.GaussianBlur(cv2.resize(np.clip(x-.68,0,1),(W//4,H//4)),(0,0),7); x=x+cv2.resize(b,(W,H))*np.array([1.05,1.1,.8],np.float32)*.9; y=x.mean(2,keepdims=True); s=np.clip(((np.clip(y,0,None)**.84)-.45)*1.05+.45,0,None); x=x*(s/(y+1e-4)); x=x+(1-np.clip(y*2.2,0,1))*np.array([.018,.012,-.004],np.float32); x*=vg; x+=gr[i%12]
     if i>=N-18: x*=max(0,(N-1-i)/18)
     return (np.clip(x,0,1)*255).astype(np.uint8)
 if __name__=='__main__':
